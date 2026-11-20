@@ -1,5 +1,5 @@
 pkgbase=daisyos-shell
-pkgname=('daisyos-shell' 'daisyos-files' 'daisyos-mail' 'daisyos-notes' 'daisyos-calculator' 'daisyos-appstore' 'daisyos-diskmanager' 'daisyos-uikit' 'daisyos-settings' 'daisyos-appinstaller')
+pkgname=('daisyos-shell' 'daisyos-files' 'daisyos-mail' 'daisyos-notes' 'daisyos-calculator' 'daisyos-appstore' 'daisyos-diskmanager' 'daisyos-uikit' 'daisyos-photos' 'daisyos-settings' 'daisyos-appinstaller')
 pkgver=0.1.0
 pkgrel=1
 pkgdesc="DaisyOS custom C#/.NET Avalonia shell"
@@ -89,6 +89,7 @@ package_daisyos-calculator() { _package_application Calculator; }
 package_daisyos-appstore() { _package_application AppStore; }
 package_daisyos-diskmanager() { _package_application DiskManager; }
 package_daisyos-uikit() { _package_application UIKit; }
+package_daisyos-photos() { _package_application Photos; depends+=(tesseract tesseract-data-eng); }
 package_daisyos-settings() { _package_application Settings; }
 package_daisyos-appinstaller() { _package_application AppInstaller; depends+=(fuse2 squashfs-tools); }
 package_daisyos-mail() {

@@ -12,7 +12,7 @@ parser.add_argument('--version',default='0.1.0')
 args=parser.parse_args(); root=args.root.resolve(); payload=root/args.payload.lstrip('/')
 if not payload.is_dir(): raise SystemExit('Missing staged shell payload')
 if not all(c.isalnum() or c in '.+_' for c in args.version): raise SystemExit('Invalid package version')
-optional=('Files','Mail','Notes','Calculator','AppStore','DiskManager','UIKit')
+optional=('Files','Mail','Notes','Calculator','AppStore','DiskManager','UIKit','Photos')
 cache=root/'var/cache/daisyos/bootstrap-packages';cache.mkdir(parents=True,exist_ok=True)
 
 def contents(path):

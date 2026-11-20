@@ -88,7 +88,7 @@ internal interface IWXdgTopLevel : IWXdgShellSurface
     GeneratedClassName = "WXdgPopupProxy")]
 internal interface IWXdgPopup : IWXdgShellSurface
 {
-    void SetMaterialBlurEnabled(bool enabled);
+    void SetMaterialBlurEnabled(bool enabled, double cornerRadius);
 
     /// <summary>
     /// Updates the cached positioner parameters used to (re-)create the

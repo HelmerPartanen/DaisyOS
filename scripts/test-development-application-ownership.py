@@ -2,7 +2,7 @@
 """Check development ownership and removal persistence without touching the session."""
 import json,os,pathlib,subprocess,tempfile
 script=pathlib.Path(__file__).resolve().with_name('register-development-applications.py')
-for app in ('files','mail','notes','calculator','appstore','diskmanager','uikit'):
+for app in ('files','mail','notes','calculator','appstore','diskmanager','uikit','photos'):
     desktop=script.parent.parent/'src/native/daisy_window_decoration/applications'/('org.daisyos.'+app+'.desktop')
     assert any(line.startswith('Exec=daisyos-'+app) for line in desktop.read_text().splitlines()),desktop
 with tempfile.TemporaryDirectory(prefix='daisy-development-ownership-') as directory:

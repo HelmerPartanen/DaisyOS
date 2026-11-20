@@ -16,15 +16,18 @@ fi
 python3 "$repo_root/scripts/install-user-gaming-integration.py"
 data_home="${XDG_DATA_HOME:-$HOME/.local/share}"
 removed_apps="$data_home/daisyos/applications/removed-optional-applications"
-for application in Mail Notes Settings TaskManager DiskManager AppInstaller Calculator AppStore UIKit; do
+for application in Mail Notes Settings TaskManager DiskManager AppInstaller Calculator AppStore UIKit Photos; do
   if [[ -f "$removed_apps" ]] && grep -q -i -x "$application" "$removed_apps"; then
     echo "Keeping intentionally removed optional application absent: $application"
     continue
   fi
   binary="$repo_root/src/DaisyOS.$application/bin/$app_configuration/net10.0/DaisyOS.$application"
   if [[ $# -gt 0 ]]; then binary="$(dirname "$1")/../$application/DaisyOS.$application"; fi
-  if [[ $# -eq 0 && ! -x "$binary" ]] && command -v dotnet >/dev/null 2>&1; then
-    dotnet build "$repo_root/src/DaisyOS.$application/DaisyOS.$application.csproj" -c "$app_configuration" --disable-build-servers -m:1 -v:minimal
+  if [[ $# -eq 0 ]] && command -v dotnet >/dev/null 2>&1; then
+    if [[ ! -x "$binary" || "$repo_root/src/DaisyOS.Shell/bin/$app_configuration/net10.0/DaisyOS.Shell.dll" -nt "$binary" ]] ||
+        find "$repo_root/src/DaisyOS.$application" "$repo_root/src/DaisyOS.Shell/Apps/$application" -maxdepth 3 -type f -newer "$binary" -print -quit 2>/dev/null | read -r _; then
+      dotnet build "$repo_root/src/DaisyOS.$application/DaisyOS.$application.csproj" -c "$app_configuration" --disable-build-servers -m:1 -v:minimal
+    fi
   fi
   [[ -x "$binary" ]] || { echo "Build DaisyOS.$application before installing it: $binary" >&2; exit 1; }
   binary="$(realpath "$binary")"

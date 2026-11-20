@@ -4,7 +4,7 @@ namespace DaisyOS.System.Applications;
 /// <summary>Prevents development/bootstrap integration from recreating intentionally removed optional apps.</summary>
 public static class OptionalApplicationState
 {
-    public static readonly string[] Applications = ["Files", "Mail", "Notes", "Calculator", "AppStore", "DiskManager", "UIKit"];
+    public static readonly string[] Applications = ["Files", "Mail", "Notes", "Calculator", "AppStore", "DiskManager", "UIKit", "Photos"];
     private static string StatePath => Path.Combine(Environment.GetEnvironmentVariable("XDG_DATA_HOME") ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".local/share"), "daisyos/applications/removed-optional-applications");
     private static string ShortId(string id) => DesktopApplicationMaskStore.NormalizeShortId(id).ToLowerInvariant();
     public static bool IsOptional(string id) => Applications.Any(app => app.Equals(ShortId(id),StringComparison.OrdinalIgnoreCase));

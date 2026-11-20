@@ -85,3 +85,7 @@ winetricks
 libsecret
 libnotify
 gnome-keyring
+
+# Local photo text recognition
+tesseract
+tesseract-data-eng

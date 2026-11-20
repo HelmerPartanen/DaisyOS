@@ -14,7 +14,7 @@ public static class TaskbarAppLabel
             "appstore" => "App Store",
             "diskmanager" => "Disk Manager",
             "appinstaller" => "App Installer",
-            "files" => "Files", "settings" => "Settings", "notes" => "Notes", "mail" => "Mail",
+            "files" => "Files", "settings" => "Settings", "notes" => "Notes", "mail" => "Mail", "photos" => "Photos",
             "calculator" => "Calculator", _ => null
         };
         if (native is not null) return native;

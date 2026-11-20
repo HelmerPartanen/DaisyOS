@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+ <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net10.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable>
+ <PhotosOutput>$(MSBuildThisFileDirectory)../../src/DaisyOS.Photos/bin/Debug/net10.0</PhotosOutput></PropertyGroup>
+ <ItemGroup>
+  <Reference Include="$(PhotosOutput)/*.dll" />
+  <Reference Include="../../external/Avalonia/src/Headless/Avalonia.Headless/bin/Debug/net10.0/Avalonia.Headless.dll" />
+  <None Include="$(PhotosOutput)/runtimes/linux-x64/native/*" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+ </ItemGroup>
+</Project>

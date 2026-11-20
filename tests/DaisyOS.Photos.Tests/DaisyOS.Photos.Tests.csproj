@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+ <PropertyGroup><TargetFramework>net10.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable><IsTestProject>true</IsTestProject></PropertyGroup>
+ <ItemGroup>
+  <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" /><PackageReference Include="xunit" Version="2.9.3" /><PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+  <PackageReference Include="SkiaSharp" Version="3.119.4" /><PackageReference Include="SkiaSharp.NativeAssets.Linux" Version="3.119.4" />
+  <Compile Include="../../src/DaisyOS.Shell/Apps/Photos/PhotoDocument.cs" Link="PhotoDocument.cs" />
+ </ItemGroup>
+</Project>

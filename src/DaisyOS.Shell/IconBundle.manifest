@@ -174,3 +174,7 @@ regular/sidebar-simple
 regular/arrow-up-right
 
 regular/dots-three-vertical
+
+# Photos changes these icons at runtime for decode errors and fullscreen state.
+regular/image-not-found-01
+regular/arrow-shrink

@@ -37,7 +37,8 @@ partial class PopupImpl
 
             // Opaque tooltip cards have no menu gutter. Their transparent
             // rounded corners must not receive the menu's compositor blur.
-            _surfaceProxy.SetMaterialBlurEnabled(UsesMaterialBlur((Parent.InputRoot?.FocusRoot as PopupRoot)?.Content as Control));
+            var content = (Parent.InputRoot?.FocusRoot as PopupRoot)?.Content as Control;
+            _surfaceProxy.SetMaterialBlurEnabled(UsesMaterialBlur(content), content is null ? 14 : WaylandPopup.GetMaterialCornerRadius(content));
 
             // Replay the cached positioner (if Show was called after
             // UpdatePositioner — common Avalonia ordering) so the worker
@@ -70,8 +71,8 @@ partial class PopupImpl
             // size is the authoritative one we use for layout. The
             // worker→UI plumbing is kept because we may want to revisit
             // this for compositor-driven shrink-to-fit behaviour.
-            _ = batch.Width;
-            _ = batch.Height;
+            if (batch.Width > 0 && batch.Height > 0)
+                Parent.ConfiguredBounds = new Rect(batch.X, batch.Y, batch.Width, batch.Height);
 
             // Ack the configure on next commit.
             _surfaceProxy?.SetPendingAckSerial(batch.Serial);

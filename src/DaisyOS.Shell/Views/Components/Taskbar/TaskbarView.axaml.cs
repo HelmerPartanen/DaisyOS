@@ -895,7 +895,7 @@ namespace DaisyOS.Shell.Views.Components.Taskbar
             if (id.StartsWith("org.daisyos.", StringComparison.OrdinalIgnoreCase))
             {
                 var nativeId = id["org.daisyos.".Length..].ToLowerInvariant();
-                if (nativeId is "mail" or "notes" or "files" or "settings" or "calculator" or "appstore" or "taskmanager" or "uikit" or "diskmanager" or "appinstaller")
+                if (nativeId is "mail" or "notes" or "photos" or "files" or "settings" or "calculator" or "appstore" or "taskmanager" or "uikit" or "diskmanager" or "appinstaller")
                     return nativeId;
             }
             return id;
@@ -1480,7 +1480,7 @@ namespace DaisyOS.Shell.Views.Components.Taskbar
         private string ResolveInstalledAppId(string appId)
         {
             var normalized = NormalizeAppId(appId);
-            if (normalized is "mail" or "notes" or "files" or "settings" or "calculator" or "appstore" or "taskmanager" or "uikit" or "diskmanager" or "appinstaller")
+            if (normalized is "mail" or "notes" or "photos" or "files" or "settings" or "calculator" or "appstore" or "taskmanager" or "uikit" or "diskmanager" or "appinstaller")
                 return normalized;
             var desktopFile = DesktopEntryResolver([appId]);
             return desktopFile is null ? normalized : NormalizeAppId(Path.GetFileName(desktopFile));
@@ -1529,6 +1529,7 @@ namespace DaisyOS.Shell.Views.Components.Taskbar
             {
                 "mail" => "AppIconMail",
                 "notes" => "AppIconNotes",
+                "photos" => "AppIconPhotos",
                 "calculator" => "AppIconCalculator",
                 "settings" => "AppIconSettings",
                 "files" => "AppIconFiles",

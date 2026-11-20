@@ -35,6 +35,7 @@ internal partial class PopupImpl : WindowBaseImpl, IPopupImpl
     private WaylandSurfaceCreateResult<WXdgPopupProxy>? _handle;
     private WXdgPopupProxy? _surfaceProxy;
     private XdgPopupPositionerParams? _lastPositioner;
+    internal Rect? ConfiguredBounds { get; set; }
 
     public PopupImpl(WaylandWorkerClient client, WindowBaseImpl parent) : base(client)
     {

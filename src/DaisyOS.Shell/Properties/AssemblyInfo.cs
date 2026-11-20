@@ -15,3 +15,5 @@ using System.Runtime.CompilerServices;
 [assembly: InternalsVisibleTo("DaisyOS.Calculator")]
 [assembly: InternalsVisibleTo("DaisyOS.AppStore")]
 [assembly: InternalsVisibleTo("DaisyOS.UIKit")]
+
+[assembly: InternalsVisibleTo("DaisyOS.Photos")]

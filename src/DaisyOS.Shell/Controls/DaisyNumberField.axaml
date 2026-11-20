@@ -1,0 +1,35 @@
+<UserControl x:Class="DaisyOS.Shell.Controls.DaisyNumberField"
+ xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:c="clr-namespace:DaisyOS.Shell.Controls" MinWidth="0">
+ <UserControl.Styles>
+  <Style Selector="TextBox.PrecisionEntry">
+   <Setter Property="Width" Value="NaN" /><Setter Property="MinWidth" Value="0" /><Setter Property="MinHeight" Value="0" />
+   <Setter Property="Height" Value="32" /><Setter Property="Padding" Value="8,0" />
+   <Setter Property="FontSize" Value="{DynamicResource TypeSizeBodySmall}" />
+   <Setter Property="VerticalContentAlignment" Value="Center" /><Setter Property="TextAlignment" Value="Right" />
+   <Setter Property="Background" Value="Transparent" /><Setter Property="BorderThickness" Value="0" />
+  </Style>
+  <Style Selector="TextBox.PrecisionEntry /template/ Border#PART_BorderElement">
+   <Setter Property="Background" Value="Transparent" /><Setter Property="BorderThickness" Value="0" />
+  </Style>
+  <Style Selector="Button.PrecisionStep">
+   <Setter Property="Width" Value="24" /><Setter Property="Height" Value="28" />
+   <Setter Property="MinHeight" Value="0" /><Setter Property="MinWidth" Value="0" />
+   <Setter Property="Padding" Value="0" /><Setter Property="CornerRadius" Value="7" />
+  </Style>
+  <Style Selector="Border.NumberSurface:focus-within"><Setter Property="BorderBrush" Value="{DynamicResource FocusRingBrush}" /></Style>
+  <Style Selector="UserControl:disabled"><Setter Property="Opacity" Value="0.48" /></Style>
+ </UserControl.Styles>
+ <Border x:Name="Surface" Classes="NumberSurface" Background="{DynamicResource SurfaceInputSubtleBrush}"
+  BorderBrush="{DynamicResource StrokeDefaultBrush}" BorderThickness="1" CornerRadius="10" Padding="0,2,3,2">
+  <Grid ColumnDefinitions="*,Auto,Auto" MinWidth="0">
+   <TextBox x:Name="Entry" Classes="PrecisionEntry" Text="0"
+    GotFocus="OnEntryFocused" LostFocus="OnEntryLostFocus" KeyDown="OnEntryKeyDown" />
+   <TextBlock x:Name="UnitLabel" Grid.Column="1" Margin="0,0,5,0" Classes="Caption Muted" VerticalAlignment="Center" IsHitTestVisible="False" />
+   <StackPanel x:Name="Steps" Grid.Column="2" Orientation="Horizontal" Spacing="1" VerticalAlignment="Center">
+    <Button x:Name="Decrease" Classes="Ghost PrecisionStep" Click="OnDecrease" Focusable="False"><c:DaisyIcon Icon="minus" Size="12" /></Button>
+    <Button x:Name="Increase" Classes="Ghost PrecisionStep" Click="OnIncrease" Focusable="False"><c:DaisyIcon Icon="plus" Size="12" /></Button>
+   </StackPanel>
+  </Grid>
+ </Border>
+</UserControl>

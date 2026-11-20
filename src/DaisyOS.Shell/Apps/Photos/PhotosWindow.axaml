@@ -1,0 +1,205 @@
+<Window x:Class="DaisyOS.Shell.Apps.Photos.PhotosWindow"
+ xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:photos="clr-namespace:DaisyOS.Shell.Apps.Photos"
+ xmlns:c="clr-namespace:DaisyOS.Shell.Controls;assembly=DaisyOS.Shell"
+ Title="Photos" Width="1180" Height="780" MinWidth="860" MinHeight="580"
+ WindowDecorations="None" WindowStartupLocation="CenterScreen" Classes="SidebarAppWindow"
+ TextOptions.TextRenderingMode="Antialias" Background="{DynamicResource SurfaceBaseSolidBrush}">
+ <Window.Styles>
+  <StyleInclude Source="avares://DaisyOS.Shell/Styles/SidebarNavigationStyles.axaml" />
+  <Style Selector="Button.PhotoTile">
+   <Setter Property="Background" Value="Transparent" /><Setter Property="BorderThickness" Value="0" />
+   <Setter Property="Padding" Value="6" /><Setter Property="CornerRadius" Value="{DynamicResource RoundedMD}" />
+   <Setter Property="HorizontalContentAlignment" Value="Stretch" /><Setter Property="VerticalContentAlignment" Value="Stretch" />
+  </Style>
+  <Style Selector="Button.PhotoTile:pointerover /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{DynamicResource StateHoverBrush}" /></Style>
+  <Style Selector="Border.PhotoGroup"><Setter Property="Padding" Value="0,16" /><Setter Property="BorderBrush" Value="{DynamicResource StrokeSubtleBrush}" /><Setter Property="BorderThickness" Value="0,0,0,1" /></Style>
+  <Style Selector="TextBlock.PhotoSection"><Setter Property="FontWeight" Value="SemiBold" /><Setter Property="FontSize" Value="{DynamicResource TypeSizeBody}" /></Style>
+ </Window.Styles>
+ <Grid x:Name="RootLayout" ColumnDefinitions="224,*">
+  <!-- Like Notes and Settings, the sidebar starts at the top window edge. -->
+  <Border x:Name="NavigationSidebar" Background="{DynamicResource SurfaceRaisedSubtleBrush}" Padding="12,12,8,12">
+   <Grid RowDefinitions="Auto,*,Auto">
+    <ScrollViewer Grid.Row="0" Grid.RowSpan="2" HorizontalScrollBarVisibility="Disabled">
+     <StackPanel Spacing="4">
+      <Button x:Name="LibraryButton" Classes="SettingsNavItem Active" Click="OnLibrary" HorizontalContentAlignment="Stretch">
+       <Grid ColumnDefinitions="24,*,Auto" ColumnSpacing="12"><c:DaisyIcon Icon="grid-four" Size="20" /><TextBlock Grid.Column="1" Text="Library" /><TextBlock x:Name="LibraryCount" Grid.Column="2" Text="0" Classes="Caption Muted" VerticalAlignment="Center" /></Grid>
+      </Button>
+      <Button x:Name="FavoritesButton" Classes="SettingsNavItem" Click="OnFavorites" HorizontalContentAlignment="Stretch">
+       <Grid ColumnDefinitions="24,*,Auto" ColumnSpacing="12"><c:DaisyIcon Icon="heart" Size="20" /><TextBlock Grid.Column="1" Text="Favorites" /><TextBlock x:Name="FavoriteCount" Grid.Column="2" Text="0" Classes="Caption Muted" VerticalAlignment="Center" /></Grid>
+      </Button>
+      <TextBlock Text="Photo folder" Classes="Caption Muted" Margin="10,24,0,6" />
+      <Grid Margin="10,0,8,10" ColumnDefinitions="24,*" ColumnSpacing="12">
+       <c:DaisyIcon Icon="folder" Size="20" Foreground="{DynamicResource ContentSecondaryBrush}" />
+       <TextBlock x:Name="FolderLabel" Grid.Column="1" Text="Pictures" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+      </Grid>
+      <Button  Classes="SettingsNavItem" Click="OnFolder" ><StackPanel Orientation="Horizontal" Spacing="8"><c:DaisyIcon Icon="folder-open" Size="18" /><TextBlock Text="Choose folder…" VerticalAlignment="Center" /></StackPanel></Button>
+     </StackPanel>
+    </ScrollViewer>
+    <StackPanel Grid.Row="2" Spacing="12">
+     <Border Height="1" Background="{DynamicResource StrokeSubtleBrush}" Margin="10,0" />
+     <Button  Classes="SettingsNavItem" Click="OnOpen" ToolTip.Tip="Open a photo (Ctrl+O)"><StackPanel Orientation="Horizontal" Spacing="8"><c:DaisyIcon Icon="image-add-01" Size="18" /><TextBlock Text="Open photo…" VerticalAlignment="Center" /></StackPanel></Button>
+    </StackPanel>
+   </Grid>
+  </Border>
+  <Grid x:Name="MainPaneLayout" Grid.Column="1" RowDefinitions="Auto,*">
+   <c:AppWindowTitleBar x:Name="TitleBar" />
+   <Grid Grid.Row="1">
+    <Grid x:Name="LibraryWorkspace" RowDefinitions="*,Auto" Background="Transparent" Focusable="True">
+     <TextBlock x:Name="Heading" Text="Library" IsVisible="False" />
+     <Grid Grid.Row="0">
+      <ScrollViewer x:Name="LibraryScroll" HorizontalScrollBarVisibility="Disabled" Margin="18,0"><photos:VirtualPhotoPanel x:Name="Tiles" /></ScrollViewer>
+      <StackPanel x:Name="EmptyState" IsVisible="False" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="12" MaxWidth="340" Margin="24">
+       <c:DaisyIcon x:Name="EmptyIcon" Icon="image" Size="48" Foreground="{DynamicResource ContentSecondaryBrush}" HorizontalAlignment="Center" Margin="0,0,0,8" />
+       <TextBlock x:Name="EmptyTitle" Text="No photos yet" FontSize="{DynamicResource TypeSizeBodyLarge}" FontWeight="SemiBold" TextAlignment="Center" />
+       <TextBlock x:Name="EmptyDescription" Text="Choose a folder to see your photos here." TextWrapping="Wrap" TextAlignment="Center" Classes="Body Muted" />
+       <Button x:Name="EmptyAction" Classes="Primary" Content="Choose folder…" Click="OnEmptyAction" HorizontalAlignment="Center" Margin="0,8,0,0" />
+      </StackPanel>
+     </Grid>
+     <Grid x:Name="FloatingLibraryHeader" Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="12" Margin="18,12,18,0" VerticalAlignment="Top">
+      <c:DaisyFloatingMaterial x:Name="SearchMaterial" Width="260" Height="40" HorizontalAlignment="Left">
+       <c:DaisyFloatingMaterial.MaterialContent>
+        <c:SearchBar x:Name="SearchBox" PlaceholderText="Search photos" Height="38" MinHeight="0" CornerRadius="999" AutomationProperties.Name="Search photos by filename">
+         <c:SearchBar.Resources>
+          <SolidColorBrush x:Key="SearchFieldBackgroundBrush" Color="Transparent" />
+          <SolidColorBrush x:Key="ShellFrameOuterEdgeBrush" Color="Transparent" />
+          <SolidColorBrush x:Key="ShellFrameInnerHighlightBrush" Color="Transparent" />
+         </c:SearchBar.Resources>
+        </c:SearchBar>
+       </c:DaisyFloatingMaterial.MaterialContent>
+      </c:DaisyFloatingMaterial>
+      <c:DaisyFloatingMaterial x:Name="SortMaterial" Grid.Column="1" Width="244" Height="40">
+       <c:DaisyFloatingMaterial.MaterialContent>
+        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="4" Margin="4">
+         <ComboBox x:Name="SortBox" Width="186" Height="30" Padding="14,0,4,0" CornerRadius="999" MinHeight="0" Background="Transparent" BorderThickness="0" Classes="Flexible" SelectedIndex="0" SelectionChanged="OnSortChanged" AutomationProperties.Name="Sort photos">
+          <ComboBox.Resources>
+           <SolidColorBrush x:Key="ActionSecondaryBrush" Color="Transparent" />
+          </ComboBox.Resources>
+          <ComboBox.Styles>
+           <Style Selector="ComboBox:pointerover /template/ Border#Background"><Setter Property="Background" Value="Transparent" /></Style>
+           <Style Selector="ComboBox:pressed /template/ Border#Background"><Setter Property="Background" Value="Transparent" /></Style>
+           <Style Selector="ComboBox:focus /template/ Border#HighlightBackground"><Setter Property="Background" Value="Transparent" /></Style>
+          </ComboBox.Styles>
+          <ComboBoxItem Content="Oldest to newest" /><ComboBoxItem Content="Newest to oldest" /><ComboBoxItem Content="Name, A to Z" />
+         </ComboBox>
+         <Border Grid.Column="1" Width="1" Height="18" Background="{DynamicResource StrokeSubtleBrush}" VerticalAlignment="Center" />
+         <Button x:Name="RefreshButton" Grid.Column="2" Width="30" Height="30" MinWidth="0" MinHeight="0" Padding="0" CornerRadius="999" Classes="Ghost IconButton" Click="OnRefresh" ToolTip.Tip="Refresh library" AutomationProperties.Name="Refresh library"><c:DaisyIcon Icon="arrows-clockwise" Size="18" /></Button>
+        </Grid>
+       </c:DaisyFloatingMaterial.MaterialContent>
+      </c:DaisyFloatingMaterial>
+     </Grid>
+     <Border Grid.Row="1" BorderBrush="{DynamicResource StrokeSubtleBrush}" BorderThickness="0,1,0,0" Padding="24,10">
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+       <StackPanel Orientation="Horizontal" Spacing="12">
+        <TextBlock x:Name="CountLabel" Text="Loading photos…" Classes="Caption Muted" VerticalAlignment="Center" />
+
+       </StackPanel>
+       <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12">
+        <TextBlock Text="Thumbnail size" Classes="Caption Muted" VerticalAlignment="Center" />
+        <Slider x:Name="SizeSlider" Width="128" Minimum="52" Maximum="168" Value="110" ValueChanged="OnTileSize" VerticalAlignment="Center" AutomationProperties.Name="Thumbnail size" ToolTip.Tip="Change the size of photos in the library" />
+       </StackPanel>
+      </Grid>
+     </Border>
+    </Grid>
+    <Grid x:Name="Viewer" IsVisible="False" Background="{DynamicResource SurfaceBaseSolidBrush}" RowDefinitions="Auto,*,Auto">
+     <Grid Margin="16,8,16,12" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+      <Button x:Name="BackButton" Classes="Ghost IconButton" Click="OnBack" ToolTip.Tip="Back to library (Esc)" AutomationProperties.Name="Back to library (Esc)" ><c:DaisyIcon Icon="arrow-left" Size="18" /></Button>
+      <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+       <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8"><TextBlock x:Name="FileTitle" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" /><TextBlock x:Name="EditedBadge" Grid.Column="1" Text="Edited" Classes="Caption Muted" IsVisible="False" VerticalAlignment="Center" /></Grid>
+       <TextBlock x:Name="Metadata" Classes="Caption Muted" TextTrimming="CharacterEllipsis" />
+      </StackPanel>
+      <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8">
+       <ToggleButton x:Name="FavoriteButton" Classes="Ghost IconButton" Click="OnFavorite" ToolTip.Tip="Add to favorites" AutomationProperties.Name="Add to favorites"><c:DaisyIcon x:Name="FavoriteIcon" Icon="heart" Size="20" /></ToggleButton>
+       <Button x:Name="OcrButton" Classes="Subtle" Click="OnCopyText" ToolTip.Tip="Recognize text in this photo and copy it to the clipboard"><StackPanel Orientation="Horizontal" Spacing="8"><c:DaisyIcon Icon="scan" Size="18" /><TextBlock x:Name="OcrLabel" Text="Copy text" VerticalAlignment="Center" /></StackPanel></Button>
+       <ToggleButton x:Name="EditToggle" Classes="Subtle" IsCheckedChanged="OnEditToggle" ToolTip.Tip="Show editing tools"><StackPanel Orientation="Horizontal" Spacing="8"><c:DaisyIcon Icon="sliders-horizontal" Size="18" /><TextBlock Text="Edit" /></StackPanel></ToggleButton>
+       <Button x:Name="SaveButton" Classes="Primary" Click="OnSave" ToolTip.Tip="Save an edited copy (Ctrl+S)"><StackPanel Orientation="Horizontal" Spacing="8"><c:DaisyIcon Icon="image-download" Size="18" /><TextBlock Text="Save copy…" VerticalAlignment="Center" /></StackPanel></Button>
+      </StackPanel>
+     </Grid>
+     <Grid Grid.Row="1" ColumnDefinitions="*,Auto">
+      <Border Background="{DynamicResource SurfaceSunkenBrush}" ClipToBounds="True">
+       <Grid>
+        <ScrollViewer x:Name="ImageScroll" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" PointerWheelChanged="OnZoomWheel">
+         <Image x:Name="PhotoImage" Focusable="True" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center" RenderOptions.BitmapInterpolationMode="HighQuality" PointerPressed="OnImagePressed" PointerMoved="OnImageMoved" PointerReleased="OnImageReleased" DoubleTapped="OnImageDoubleTapped" />
+        </ScrollViewer>
+        <Image x:Name="NeighborImage" Margin="16" Stretch="Uniform" IsVisible="False" IsHitTestVisible="False" RenderOptions.BitmapInterpolationMode="HighQuality" />
+        <ProgressBar x:Name="RenderProgress" IsVisible="False" IsIndeterminate="True" Height="3" VerticalAlignment="Top" />
+       </Grid>
+      </Border>
+      <Border x:Name="EditPanel" Grid.Column="1" Width="304" IsVisible="False" Background="{DynamicResource SurfaceBaseSolidBrush}" BorderBrush="{DynamicResource StrokeSubtleBrush}" BorderThickness="1,0,0,0">
+       <Grid RowDefinitions="Auto,Auto,*">
+        <Grid Margin="20,12,16,0" ColumnDefinitions="*,Auto,Auto,Auto,Auto" ColumnSpacing="2">
+         <TextBlock Text="Edit photo" Classes="PhotoSection" VerticalAlignment="Center" />
+         <ToggleButton x:Name="CompareToggle" Grid.Column="1" Classes="Ghost IconButton" IsEnabled="False" IsCheckedChanged="OnCompareOriginal" ToolTip.Tip="Show original photo" AutomationProperties.Name="Show original photo"><c:DaisyIcon Icon="eye" Size="18" /></ToggleButton>
+         <Button x:Name="UndoButton" Grid.Column="2" Classes="Ghost IconButton" Click="OnUndo" ToolTip.Tip="Undo (Ctrl+Z)" AutomationProperties.Name="Undo" IsEnabled="False"><c:DaisyIcon Icon="undo-02" Size="18" /></Button>
+         <Button x:Name="RedoButton" Grid.Column="3" Classes="Ghost IconButton" Click="OnRedo" ToolTip.Tip="Redo (Ctrl+Shift+Z)" AutomationProperties.Name="Redo" IsEnabled="False"><c:DaisyIcon Icon="redo-01" Size="18" /></Button>
+         <Button x:Name="ResetButton" Grid.Column="4" Classes="Ghost IconButton" Click="OnReset" ToolTip.Tip="Reset all edits" AutomationProperties.Name="Reset all edits"><c:DaisyIcon Icon="refresh-ccw" Size="18" /></Button>
+        </Grid>
+        <c:DaisySegmentedControl x:Name="EditorSections" Grid.Row="1" Labels="Adjust|Crop|Resize" Margin="20,12,20,4" SelectionChanged="OnEditorSectionChanged" />
+        <ScrollViewer x:Name="EditorScroll" Grid.Row="2" HorizontalScrollBarVisibility="Disabled">
+         <StackPanel Margin="20,0" Spacing="0">
+          <StackPanel x:Name="AdjustTools">
+          <Border Classes="PhotoGroup" Padding="0,12"><StackPanel Spacing="10">
+           <Button  Classes="Subtle" Click="OnEnhance" HorizontalAlignment="Stretch"><StackPanel Orientation="Horizontal" Spacing="8"><c:DaisyIcon Icon="magic-wand-01" Size="18" /><TextBlock Text="Auto enhance" VerticalAlignment="Center" /></StackPanel></Button>
+           <Grid ColumnDefinitions="*,*" ColumnSpacing="8"><Button  Classes="Subtle" Click="OnRotate" ToolTip.Tip="Rotate 90° clockwise" HorizontalAlignment="Stretch"><StackPanel Orientation="Horizontal" Spacing="8"><c:DaisyIcon Icon="image-rotation-clockwise" Size="18" /><TextBlock Text="Rotate" VerticalAlignment="Center" /></StackPanel></Button><Button Classes="Subtle" Grid.Column="1" ToolTip.Tip="Flip photo" HorizontalAlignment="Stretch"><Button.Flyout><MenuFlyout><MenuItem Header="Flip horizontally" Click="OnFlip" /><MenuItem Header="Flip vertically" Click="OnFlipVertical" /></MenuFlyout></Button.Flyout><StackPanel Orientation="Horizontal" Spacing="8"><c:DaisyIcon Icon="flip-horizontal" Size="18" /><TextBlock Text="Flip" VerticalAlignment="Center" /><c:DaisyIcon Icon="caret-down" Size="12" /></StackPanel></Button></Grid>
+          </StackPanel></Border>
+          <Border Classes="PhotoGroup" Padding="0,12"><StackPanel Spacing="10">
+           <c:SectionHeader Title="Light and color" />
+           <c:DaisyAdjustmentSlider x:Name="Exposure" Label="Exposure" DisplayScale="2" Unit="EV" ValueChanged="OnAdjustment" EditCompleted="OnAdjustmentCompleted" AutomationProperties.Name="Exposure" />
+           <c:DaisyAdjustmentSlider x:Name="Contrast" Label="Contrast" DisplayScale="100" Unit="" ValueChanged="OnAdjustment" EditCompleted="OnAdjustmentCompleted" AutomationProperties.Name="Contrast" />
+           <c:DaisyAdjustmentSlider x:Name="Saturation" Label="Saturation" DisplayScale="100" Unit="" ValueChanged="OnAdjustment" EditCompleted="OnAdjustmentCompleted" AutomationProperties.Name="Saturation" />
+           <c:DaisyAdjustmentSlider x:Name="Warmth" Label="Warmth" DisplayScale="100" Unit="" ValueChanged="OnAdjustment" EditCompleted="OnAdjustmentCompleted" AutomationProperties.Name="Warmth" />
+           <Button x:Name="MonoButton" Classes="Subtle" Click="OnMono" HorizontalAlignment="Stretch"><StackPanel Orientation="Horizontal" Spacing="8"><c:DaisyIcon Icon="circle-half" Size="18" /><TextBlock Text="Black and white" VerticalAlignment="Center" /></StackPanel></Button>
+          </StackPanel></Border>
+          </StackPanel>
+          <Border x:Name="CropTools" IsVisible="False" Classes="PhotoGroup" Padding="0,12"><StackPanel Spacing="10">
+           <c:SectionHeader Title="Crop" />
+           <ComboBox x:Name="CropPreset" SelectedIndex="0" HorizontalAlignment="Stretch" Classes="Flexible" SelectionChanged="OnCropPreset" AutomationProperties.Name="Crop aspect ratio">
+            <ComboBoxItem Content="Custom" /><ComboBoxItem Content="Original" /><ComboBoxItem Content="Square · 1:1" /><ComboBoxItem Content="Landscape · 4:3" /><ComboBoxItem Content="Widescreen · 16:9" /><ComboBoxItem Content="Portrait · 3:4" />
+           </ComboBox>
+           <TextBlock Text="Trim original edges" Classes="Caption Muted" />
+           <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="8" RowSpacing="10"><StackPanel Grid.Row="0" Grid.Column="0" Spacing="4"><TextBlock Text="Left" Classes="Caption Muted" /><c:DaisyNumberField x:Name="CropLeft" ValueChanged="OnCropDraftChanged" Minimum="0" Maximum="99.99" Value="0" FormatString="0.##" Increment="0.1" Unit="%" AutomationProperties.Name="Trim left edge percent" /></StackPanel>
+<StackPanel Grid.Row="0" Grid.Column="1" Spacing="4"><TextBlock Text="Top" Classes="Caption Muted" /><c:DaisyNumberField x:Name="CropTop" ValueChanged="OnCropDraftChanged" Minimum="0" Maximum="99.99" Value="0" FormatString="0.##" Increment="0.1" Unit="%" AutomationProperties.Name="Trim top edge percent" /></StackPanel>
+<StackPanel Grid.Row="1" Grid.Column="0" Spacing="4"><TextBlock Text="Right" Classes="Caption Muted" /><c:DaisyNumberField x:Name="CropRight" ValueChanged="OnCropDraftChanged" Minimum="0" Maximum="99.99" Value="0" FormatString="0.##" Increment="0.1" Unit="%" AutomationProperties.Name="Trim right edge percent" /></StackPanel>
+<StackPanel Grid.Row="1" Grid.Column="1" Spacing="4"><TextBlock Text="Bottom" Classes="Caption Muted" /><c:DaisyNumberField x:Name="CropBottom" ValueChanged="OnCropDraftChanged" Minimum="0" Maximum="99.99" Value="0" FormatString="0.##" Increment="0.1" Unit="%" AutomationProperties.Name="Trim bottom edge percent" /></StackPanel></Grid>
+           <Button  Classes="Subtle" Click="OnCrop" HorizontalAlignment="Stretch"><StackPanel Orientation="Horizontal" Spacing="8"><c:DaisyIcon Icon="crop" Size="18" /><TextBlock Text="Apply crop" VerticalAlignment="Center" /></StackPanel></Button>
+          </StackPanel></Border>
+          <Border x:Name="ResizeTools" IsVisible="False" Classes="PhotoGroup" Padding="0,12"><StackPanel Spacing="10">
+           <c:SectionHeader Title="Resize" />
+           <CheckBox x:Name="ResizeToggle" Content="Resize saved copy" IsCheckedChanged="OnResizeToggled" />
+           <StackPanel x:Name="ResizeFields" Spacing="10" IsEnabled="False">
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+             <StackPanel Spacing="4"><TextBlock Text="Width" Classes="Caption Muted" /><c:DaisyNumberField x:Name="ExportWidth" Unit="px" Minimum="1" Maximum="30000" FormatString="0" ValueChanged="OnExportSizeChanged" AutomationProperties.Name="Export width in pixels" /></StackPanel>
+             <StackPanel Grid.Column="1" Spacing="4"><TextBlock Text="Height" Classes="Caption Muted" /><c:DaisyNumberField x:Name="ExportHeight" Unit="px" Minimum="1" Maximum="30000" FormatString="0" ValueChanged="OnExportSizeChanged" AutomationProperties.Name="Export height in pixels" /></StackPanel>
+            </Grid>
+            <CheckBox x:Name="KeepAspectRatio" IsChecked="True" IsCheckedChanged="OnAspectRatioChanged" Content="Keep aspect ratio" />
+           </StackPanel>
+          </StackPanel></Border>
+         </StackPanel>
+        </ScrollViewer>
+       </Grid>
+      </Border>
+     </Grid>
+     <Border Grid.Row="2" BorderBrush="{DynamicResource StrokeSubtleBrush}" BorderThickness="0,1,0,0" Padding="16,10">
+      <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+       <StackPanel Orientation="Horizontal" Spacing="4"><Button x:Name="PreviousPhotoButton" Classes="Ghost IconButton" Click="OnPrevious" ToolTip.Tip="Previous photo (←)" AutomationProperties.Name="Previous photo (←)" ><c:DaisyIcon Icon="caret-left" Size="18" /></Button><TextBlock x:Name="PositionLabel" MinWidth="64" TextAlignment="Center" VerticalAlignment="Center" Classes="Caption Muted" /><Button x:Name="NextPhotoButton" Classes="Ghost IconButton" Click="OnNext" ToolTip.Tip="Next photo (→)" AutomationProperties.Name="Next photo (→)" ><c:DaisyIcon Icon="caret-right" Size="18" /></Button></StackPanel>
+       <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center" Spacing="4">
+        <ToggleButton x:Name="SlideshowButton" Classes="Ghost IconButton" Click="OnSlideshow" ToolTip.Tip="Start slideshow" AutomationProperties.Name="Start slideshow"><c:DaisyIcon x:Name="SlideshowIcon" Icon="play" Size="20" /></ToggleButton>
+        <ToggleButton x:Name="FullscreenButton" Classes="Ghost IconButton" Click="OnFullscreen" ToolTip.Tip="Full screen (F11)" AutomationProperties.Name="Full screen"><c:DaisyIcon x:Name="FullscreenIcon" Icon="full-screen" Size="20" /></ToggleButton>
+       </StackPanel>
+       <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8">
+        <ToggleButton x:Name="FitButton" Content="Fit" Classes="Ghost" Click="OnFit" IsChecked="True" ToolTip.Tip="Fit photo to window" />
+        <Button Content="100%" Classes="Ghost" Click="OnActual" ToolTip.Tip="View at actual pixels" />
+        <Slider x:Name="ZoomSlider" Minimum="10" Maximum="400" Value="100" Width="104" SmallChange="5" ValueChanged="OnZoom" VerticalAlignment="Center" AutomationProperties.Name="Photo zoom" />
+        <TextBlock x:Name="ZoomLabel" Text="100%" Width="40" TextAlignment="Right" Classes="Caption Muted" VerticalAlignment="Center" />
+       </StackPanel>
+      </Grid>
+     </Border>
+    </Grid>
+    <ProgressBar x:Name="LoadingBar" IsVisible="False" IsIndeterminate="True" Height="3" VerticalAlignment="Top" />
+   </Grid>
+   <Border Grid.Row="1" x:Name="StatusToast" IsVisible="False" Padding="16,10" Margin="16,0,16,64" CornerRadius="12" Background="{DynamicResource SurfaceRaisedSubtleBrush}" VerticalAlignment="Bottom" HorizontalAlignment="Center" IsHitTestVisible="False">
+    <TextBlock x:Name="Status" Text="Loading photos…" Classes="Caption Muted" TextTrimming="CharacterEllipsis" AutomationProperties.LiveSetting="Polite" />
+   </Border>
+  </Grid>
+ </Grid>
+</Window>

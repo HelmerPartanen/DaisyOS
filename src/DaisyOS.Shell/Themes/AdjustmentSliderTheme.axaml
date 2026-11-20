@@ -1,0 +1,51 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="clr-namespace:DaisyOS.Shell.Controls">
+ <ControlTheme x:Key="DaisyPrecisionThumb" TargetType="Thumb">
+  <Setter Property="Width" Value="24" /><Setter Property="Height" Value="16" />
+  <Setter Property="Template"><ControlTemplate><Border Background="{DynamicResource SliderThumbBrush}" BorderBrush="{DynamicResource StrokeDefaultBrush}" BorderThickness="1" CornerRadius="{DynamicResource RadiusControlInner}" /></ControlTemplate></Setter>
+ </ControlTheme>
+ <ControlTheme x:Key="DaisyPrecisionRepeat" TargetType="RepeatButton">
+  <Setter Property="Focusable" Value="False" /><Setter Property="Template"><ControlTemplate><Border Background="Transparent" /></ControlTemplate></Setter>
+ </ControlTheme>
+ <ControlTheme x:Key="{x:Type c:DaisyAdjustmentSlider}" TargetType="c:DaisyAdjustmentSlider">
+  <Setter Property="Focusable" Value="True" /><Setter Property="Height" Value="64" />
+  <Setter Property="Minimum" Value="-1" /><Setter Property="Maximum" Value="1" />
+  <Setter Property="SmallChange" Value="0.01" /><Setter Property="LargeChange" Value="0.1" />
+  <Setter Property="Template">
+   <ControlTemplate>
+    <Grid RowDefinitions="28,32" RowSpacing="4">
+     <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+      <TextBlock Text="{TemplateBinding Label}" VerticalAlignment="Center" FontSize="{DynamicResource TypeSizeBodySmall}" />
+      <c:DaisyNumberField x:Name="PART_Number" Grid.Column="1" Width="82" ShowSteppers="False" IsCompact="True" />
+      <Button x:Name="PART_Reset" Grid.Column="2" Classes="Ghost IconButton Small" Width="24" Height="28" MinHeight="0" Padding="0" VerticalAlignment="Center" AutomationProperties.Name="Reset adjustment"><c:DaisyIcon Icon="undo-02" Size="14" /></Button>
+     </Grid>
+     <Grid Grid.Row="1" Background="Transparent">
+      <c:DaisyRangeRail Margin="12,0" Minimum="{TemplateBinding Minimum}" Maximum="{TemplateBinding Maximum}" Value="{TemplateBinding Value}" Fill="{DynamicResource ActionPrimaryBrush}" TrackBrush="{DynamicResource StrokeDefaultBrush}" NeutralBrush="{DynamicResource ContentTertiaryBrush}" IsHitTestVisible="False" />
+      <Track x:Name="PART_Track" Minimum="{TemplateBinding Minimum}" Maximum="{TemplateBinding Maximum}" Value="{TemplateBinding Value, Mode=TwoWay}" Orientation="Horizontal" IsDirectionReversed="False">
+       <Track.DecreaseButton><RepeatButton x:Name="PART_DecreaseButton" Theme="{StaticResource DaisyPrecisionRepeat}" /></Track.DecreaseButton>
+       <Track.Thumb><Thumb x:Name="PART_Thumb" Theme="{StaticResource DaisyPrecisionThumb}" /></Track.Thumb>
+       <Track.IncreaseButton><RepeatButton x:Name="PART_IncreaseButton" Theme="{StaticResource DaisyPrecisionRepeat}" /></Track.IncreaseButton>
+      </Track>
+     </Grid>
+    </Grid>
+   </ControlTemplate>
+  </Setter>
+  <Style Selector="^:disabled"><Setter Property="Opacity" Value="0.48" /></Style>
+ </ControlTheme>
+ <ControlTheme x:Key="{x:Type c:DaisySegmentButton}" TargetType="c:DaisySegmentButton">
+  <Setter Property="Focusable" Value="True" />
+  <Setter Property="FontSize" Value="{DynamicResource TypeSizeBodySmall}" />
+  <Setter Property="Template"><ControlTemplate>
+   <Border CornerRadius="9" Background="Transparent">
+    <Grid>
+     <Border x:Name="SelectedSurface" Background="{DynamicResource SurfaceBaseSolidBrush}" CornerRadius="9" IsVisible="False" />
+     <Border x:Name="HoverSurface" Background="{DynamicResource StateHoverBrush}" CornerRadius="9" IsVisible="False" />
+     <ContentPresenter Content="{TemplateBinding Content}" Foreground="{TemplateBinding Foreground}" Padding="{TemplateBinding Padding}" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" />
+     <Border x:Name="FocusSurface" BorderBrush="{DynamicResource FocusRingBrush}" BorderThickness="1" CornerRadius="9" IsVisible="False" />
+    </Grid>
+   </Border>
+  </ControlTemplate></Setter>
+  <Style Selector="^:checked /template/ Border#SelectedSurface"><Setter Property="IsVisible" Value="True" /></Style>
+  <Style Selector="^:pointerover /template/ Border#HoverSurface"><Setter Property="IsVisible" Value="True" /></Style>
+  <Style Selector="^:focus-visible /template/ Border#FocusSurface"><Setter Property="IsVisible" Value="True" /></Style>
+ </ControlTheme>
+</ResourceDictionary>

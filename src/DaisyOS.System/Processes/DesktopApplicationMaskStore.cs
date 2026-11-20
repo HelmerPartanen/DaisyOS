@@ -32,6 +32,7 @@ public static class DesktopApplicationMaskStore
         ["systemmonitor"] = "org.daisyos.taskmanager.desktop",
         ["system-monitor"] = "org.daisyos.taskmanager.desktop",
         ["diagnostics"] = "org.daisyos.taskmanager.desktop",
+        ["photos"] = "org.daisyos.photos.desktop",
         ["uikit"] = "org.daisyos.uikit.desktop",
         ["ui-kit"] = "org.daisyos.uikit.desktop",
         ["terminal"] = "org.daisyos.terminal.desktop",

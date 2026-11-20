@@ -168,6 +168,17 @@
           </Border>
         </Grid>
 
+        <Border Classes="Card">
+          <StackPanel Spacing="16">
+            <controls:SectionHeader Title="Precision controls" />
+            <controls:DaisySegmentedControl Labels="Adjust|Crop|Resize" MaxWidth="360" HorizontalAlignment="Stretch" />
+            <controls:DaisyAdjustmentSlider Label="Exposure" Unit="EV" DisplayScale="2" MaxWidth="360" HorizontalAlignment="Stretch" />
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="12" MaxWidth="360" HorizontalAlignment="Stretch">
+              <controls:DaisyNumberField Value="1920" Minimum="1" Maximum="30000" Unit="px" FormatString="0" AutomationProperties.Name="Width in pixels" />
+              <controls:DaisyNumberField Grid.Column="1" Value="10" Minimum="0" Maximum="49.99" Increment="0.1" Unit="%" AutomationProperties.Name="Crop edge percent" />
+            </Grid>
+          </StackPanel>
+        </Border>
         <TextBlock Classes="Caption" HorizontalAlignment="Center" Margin="0,0,0,12"
                    Text="{DynamicResource Loc_D90DF7530A0E}" />
       </StackPanel>

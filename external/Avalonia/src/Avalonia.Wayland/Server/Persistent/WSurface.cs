@@ -454,10 +454,16 @@ class WXdgShellSurface : WSurface, IWXdgShellSurface
     /// attached on the current connection.
     /// </summary>
     internal (int Left, int Top, int Width, int Height)? LastWindowGeometry { get; private set; }
+    internal event Action? WindowGeometryChanged;
 
-    public WXdgShellSurface(WaylandWorker worker, WSurfaceEventSinkProxy eventSink) : base(worker)
+    public WXdgShellSurface(WaylandWorker worker, WSurfaceEventSinkProxy eventSink)
+        : this(worker, eventSink, registerImmediately: true) { }
+
+    protected WXdgShellSurface(WaylandWorker worker, WSurfaceEventSinkProxy eventSink, bool registerImmediately)
+        : base(worker, registerImmediately: false)
     {
         EventSink = eventSink;
+        if (registerImmediately) RegisterWithWorker();
     }
 
     public void SetShadowExtents(Thickness extents)
@@ -621,8 +627,14 @@ class WXdgShellSurface : WSurface, IWXdgShellSurface
         var bottom = Math.Clamp(
             (int)Math.Ceiling(surfaceHeight - shadowExtents.Bottom), top + 1, surfaceHeight);
 
+        var geometry = (left, top, right - left, bottom - top);
+        var changed = LastWindowGeometry != geometry;
         XdgSurface!.SetWindowGeometry(left, top, right - left, bottom - top);
-        LastWindowGeometry = (left, top, right - left, bottom - top);
+        LastWindowGeometry = geometry;
+        // UI layout can reposition children before this buffer commits, while
+        // their anchors are still clamped to the previous parent geometry.
+        // Replay after the buffer/geometry commit finishes on this worker turn.
+        if (changed) Worker.PostOob(() => WindowGeometryChanged?.Invoke());
     }
 
     internal class XdgSurfaceListener(WXdgShellSurface p) : XdgSurface.Listener
@@ -922,19 +934,22 @@ class WXdgPopup : WXdgShellSurface, IWXdgPopup
     private XdgPopupConfigureBatch _pendingBatch = new();
     private XdgPopupPositionerParams? _positioner;
     private bool _materialBlurEnabled = true;
+    private int _materialCornerRadius = 14;
     // 0 is reserved (means "no token"); start at 1 and bump on every reposition.
     private uint _nextRepositionToken = 1;
 
     public WXdgPopup(WaylandWorker worker, WXdgPopupEventSinkProxy eventSink, WXdgShellSurface parent)
-        : base(worker, eventSink)
+        : base(worker, eventSink, registerImmediately: false)
     {
         _popupEventSink = eventSink;
         _parent = parent;
+        RegisterWithWorker();
     }
     
-    public void SetMaterialBlurEnabled(bool enabled)
+    public void SetMaterialBlurEnabled(bool enabled, double cornerRadius)
     {
         _materialBlurEnabled = enabled;
+        _materialCornerRadius = double.IsFinite(cornerRadius) ? (int)Math.Clamp(Math.Ceiling(cornerRadius), 0, 4096) : 14;
         if (!enabled && _xdgPopup != null) SetBlurRegions([]);
     }
 
@@ -974,8 +989,15 @@ class WXdgPopup : WXdgShellSurface, IWXdgPopup
         }
     }
 
+    private void ParentGeometryChanged()
+    {
+        if (_xdgPopup is not null && _positioner is { } positioner && Connection is not null)
+            UpdatePositioner(positioner);
+    }
+
     public override void OnConnected(WaylandConnection connection, WaylandGlobals globals)
     {
+        _parent.WindowGeometryChanged += ParentGeometryChanged;
         // Always create wl_surface + xdg_surface (so any pending children of
         // _ours_ can attach), even if our own popup creation is deferred
         // because the parent isn't ready yet.
@@ -1020,7 +1042,7 @@ class WXdgPopup : WXdgShellSurface, IWXdgPopup
             var popupWidth = Math.Max(1, (int)Math.Ceiling(pos.Size.Width));
             var popupHeight = Math.Max(1, (int)Math.Ceiling(pos.Size.Height));
             if (_materialBlurEnabled)
-                SetBlurRegions(CreatePopupMaterialBlurRegions(popupWidth, popupHeight));
+                SetBlurRegions(CreatePopupMaterialBlurRegions(popupWidth, popupHeight, _materialCornerRadius));
         }
         finally
         {
@@ -1030,10 +1052,9 @@ class WXdgPopup : WXdgShellSurface, IWXdgPopup
         WlSurface!.Commit();
     }
 
-    private static int[] CreatePopupMaterialBlurRegions(int popupWidth, int popupHeight)
+    private static int[] CreatePopupMaterialBlurRegions(int popupWidth, int popupHeight, int cornerRadius)
     {
         const int inset = 16;
-        const int cornerRadius = 14;
 
         var width = popupWidth - inset * 2;
         var height = popupHeight - inset * 2;
@@ -1180,6 +1201,7 @@ class WXdgPopup : WXdgShellSurface, IWXdgPopup
         // Unregister from the parent's pending list in case we were
         // deferred and the connection went down before we got attached.
         _parent.UnregisterPendingChildPopup(this);
+        _parent.WindowGeometryChanged -= ParentGeometryChanged;
         _xdgPopup?.Destroy();
         _xdgPopup?.Dispose();
         _xdgPopup = null;

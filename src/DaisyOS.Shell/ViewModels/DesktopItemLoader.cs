@@ -62,6 +62,7 @@ public static class DesktopItemLoader
             "mail" or "org.daisyos.mail" => "avares://DaisyOS.Shell/Assets/AppIcons/Mail.png",
             "notes" or "notesicon" or "notes_dark" or "notes_light" => "avares://DaisyOS.Shell/Assets/AppIcons/Notes.png",
             "settings" or "settingsicon" or "settings_dark" or "settings_light" => "avares://DaisyOS.Shell/Assets/AppIcons/Settings.png",
+            "photos" => "avares://DaisyOS.Shell/Assets/AppIcons/Photos.png",
             "uikit" or "ui-kit" or "uikit_dark" or "uikit_light" => "avares://DaisyOS.Shell/Assets/AppIcons/UiKit.png",
             "diskmanager" or "disk manager" or "disk_manager" or "disk-manager" or "disk_manager_dark" or "disk_manager_light" => $"avares://DaisyOS.Shell/Assets/AppIcons/Disk_Manager_{suffix}.png",
             "appinstaller" or "app installer" or "app_installer" or "app-installer" => "avares://DaisyOS.Shell/Assets/AppIcons/AppInstaller.png",

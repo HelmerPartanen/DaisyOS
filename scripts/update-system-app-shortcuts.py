@@ -16,7 +16,7 @@ if shutil.which('xdg-user-dir'):
     if result.returncode == 0 and result.stdout.strip(): desktop = Path(result.stdout.strip())
 removed_file = Path(os.environ.get('XDG_DATA_HOME', str(Path.home()/'.local/share'))) / 'daisyos/applications/removed-optional-applications'
 removed = set(removed_file.read_text().lower().splitlines()) if removed_file.exists() else set()
-for app in ('Files', 'Mail', 'Notes', 'Settings', 'TaskManager', 'DiskManager', 'AppInstaller', 'Calculator', 'AppStore', 'UIKit'):
+for app in ('Files', 'Mail', 'Notes', 'Settings', 'TaskManager', 'DiskManager', 'AppInstaller', 'Calculator', 'AppStore', 'UIKit', 'Photos'):
     if app.lower() in removed: continue
     shortcut = desktop / f'org.daisyos.{app.lower()}.desktop'
     if not shortcut.is_file(): continue
@@ -26,7 +26,7 @@ for app in ('Files', 'Mail', 'Notes', 'Settings', 'TaskManager', 'DiskManager', 
         target = repo / 'src' / f'DaisyOS.{app}' / 'bin' / configuration / 'net10.0' / f'DaisyOS.{app}'
         if not target.is_file(): continue
         # Match a whole Exec value, preserving any customized command or arguments.
-        suffix = ' %u' if app == 'Mail' else ' %U' if app in ('Files', 'AppInstaller') else ''
+        suffix = ' %u' if app == 'Mail' else ' %U' if app in ('Files', 'AppInstaller', 'Photos') else ''
         text = text.replace(f'\nExec="{binary}"{suffix}\n', f'\nExec="{target}"{suffix}\n')
     if text != shortcut.read_text():
         shortcut.write_text(text)

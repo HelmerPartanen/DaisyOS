@@ -12,6 +12,7 @@
         <ResourceInclude Source="avares://DaisyOS.Shell/Themes/ToggleSwitchTheme.axaml" />
         <ResourceInclude Source="avares://DaisyOS.Shell/Themes/SelectionControlThemes.axaml" />
         <ResourceInclude Source="avares://DaisyOS.Shell/Themes/SliderTheme.axaml" />
+        <ResourceInclude Source="avares://DaisyOS.Shell/Themes/AdjustmentSliderTheme.axaml" />
       </ResourceDictionary.MergedDictionaries>
 
       <ControlTheme x:Key="{x:Type Slider}" TargetType="Slider" BasedOn="{StaticResource DaisySliderTheme}" />

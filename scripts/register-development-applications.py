@@ -11,7 +11,7 @@ with (registry/'transaction.lock').open('a') as lock:
     path=registry/'installations.json'
     records=json.loads(path.read_text()) if path.exists() else []
     removed=set((registry/'removed-optional-applications').read_text().lower().splitlines()) if (registry/'removed-optional-applications').exists() else set()
-    for app in ('Files','Mail','Notes','Calculator','AppStore','DiskManager','UIKit'):
+    for app in ('Files','Mail','Notes','Calculator','AppStore','DiskManager','UIKit','Photos'):
         if app.lower() in removed:continue
         desktop_id='org.daisyos.'+app.lower()+'.desktop'
         launcher=data/'applications'/desktop_id
