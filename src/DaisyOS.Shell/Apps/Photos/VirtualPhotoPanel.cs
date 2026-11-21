@@ -1,5 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Layout;
+
 namespace DaisyOS.Shell.Apps.Photos;
 
 /// <summary>Continuous, pixel-scrolling photo grid. Only viewport rows and a small overscan are realized.</summary>
@@ -7,15 +9,14 @@ internal sealed class VirtualPhotoPanel : Panel
 {
     private IReadOnlyList<string> _items = Array.Empty<string>();
     private readonly Dictionary<int, PhotoTile> _realized = [];
-    private double _contentTop = 8;
-    private double _offset, _viewportHeight = 700, _width = 900, _requested = 110, _cell = 110, _stride = 122;
+    private double _offset, _viewportHeight = 700, _width = 900, _requested = 110, _cell = 110, _stride = PhotoTile.HeightForSize(110) + Gap;
     private int _columns = 1;
-    private const double Gap = 8, Top = 8;
+    private const double Gap = 8, Top = 4, Bottom = 12;
     public Func<string, double, PhotoTile>? CreateTile { get; set; }
     public event Action<double>? OffsetAdjustmentRequested;
     public int ItemCount => _items.Count;
     public double CellWidth => _cell;
-    public int FirstVisibleIndex => Math.Clamp((int)Math.Floor(Math.Max(0, _offset - _contentTop) / _stride) * _columns, 0, Math.Max(0, _items.Count - 1));
+    public int FirstVisibleIndex => Math.Clamp((int)Math.Floor(Math.Max(0, _offset - Top) / _stride) * _columns, 0, Math.Max(0, _items.Count - 1));
     public IEnumerable<PhotoTile> RealizedTiles => _realized.Values;
     public double RequestedSize
     {
@@ -27,7 +28,7 @@ internal sealed class VirtualPhotoPanel : Panel
         if (Math.Abs(offset.Y - _offset) < .1 && Math.Abs(viewport.Height - _viewportHeight) < .1) return;
         _offset = offset.Y; _viewportHeight = Math.Max(1, viewport.Height); InvalidateMeasure();
     }
-    public double OffsetForIndex(int index) => _contentTop + Math.Max(0, index) / _columns * _stride;
+    public double OffsetForIndex(int index) => Top + Math.Max(0, index) / _columns * _stride;
     public void SetItems(IReadOnlyList<string> items)
     {
         if (_items.Count == items.Count && _items.SequenceEqual(items)) return;
@@ -52,24 +53,38 @@ internal sealed class VirtualPhotoPanel : Panel
     {
         Geometry(double.IsFinite(availableSize.Width) ? availableSize.Width : _width);
         var rows = (int)Math.Ceiling((double)_items.Count / _columns);
-        _contentTop = Math.Max(Top, _viewportHeight - (rows * _stride - Gap) - Top);
-        int firstRow = Math.Max(0, (int)Math.Floor((_offset - _contentTop) / _stride) - 2);
-        int lastRow = Math.Max(firstRow, (int)Math.Ceiling((_offset + _viewportHeight) / _stride) + 2);
-        int first = firstRow * _columns, last = Math.Min(_items.Count, (lastRow + 1) * _columns);
+        int firstRow = Math.Max(0, (int)Math.Floor((_offset - Top) / _stride) - 2);
+        int endRow = (int)Math.Ceiling((_offset + _viewportHeight - Top) / _stride) + 2;
+        int first = firstRow * _columns, last = Math.Min(_items.Count, endRow * _columns);
         foreach (var pair in _realized.ToArray())
             if ((pair.Key < first || pair.Key >= last) && pair.Value.ContextMenu?.IsOpen != true)
             { pair.Value.ReleasePreview(); Children.Remove(pair.Value); _realized.Remove(pair.Key); }
         if (CreateTile is not null)
             for (int i = first; i < last; i++)
                 if (!_realized.ContainsKey(i)) { var tile = CreateTile(_items[i], _cell); _realized.Add(i, tile); Children.Add(tile); }
-        foreach (var tile in _realized.Values) { tile.SetSize(_cell); tile.Measure(new Size(_cell, PhotoTile.HeightForSize(_cell))); }
-        return new Size(_width, rows == 0 ? 0 : Math.Max(_viewportHeight, Top * 2 + rows * _stride - Gap));
+        var scale = LayoutHelper.GetLayoutScale(this);
+        foreach (var (index, tile) in _realized)
+        {
+            var size = TileBounds(index, scale).Size;
+            tile.SetSize(size);
+            tile.Measure(size);
+        }
+        return new Size(_width, rows == 0 ? 0 : Top + rows * _stride - Gap + Bottom);
     }
     protected override Size ArrangeOverride(Size finalSize)
     {
-        foreach (var pair in _realized)
-            pair.Value.Arrange(new Rect(pair.Key % _columns * (_cell + Gap), _contentTop + pair.Key / _columns * _stride, _cell, PhotoTile.HeightForSize(_cell)));
+        var scale = LayoutHelper.GetLayoutScale(this);
+        foreach (var (index, tile) in _realized)
+            tile.Arrange(TileBounds(index, scale));
         return finalSize;
+    }
+    private Rect TileBounds(int index, double scale)
+    {
+        var x = index % _columns * (_cell + Gap);
+        // Snap the edges together so independent rounding cannot widen the last column.
+        var left = LayoutHelper.RoundLayoutValue(x, scale);
+        var right = LayoutHelper.RoundLayoutValue(x + _cell, scale);
+        return new Rect(left, Top + index / _columns * _stride, right - left, _stride - Gap);
     }
     public void Clear()
     {

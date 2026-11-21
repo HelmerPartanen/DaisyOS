@@ -100,6 +100,13 @@ if(nativeHeader)
             await Wait(()=>search.IsNativeMaterial && sort.IsNativeMaterial,"Floating materials did not restore");
             await (Task)typeof(PhotosWindow).GetMethod("OpenPhoto",BindingFlags.NonPublic|BindingFlags.Instance)!.Invoke(window,new object[] { Path.Combine(fixtures,"Landscape 01.png") })!;
             await Wait(()=>!search.IsNativeMaterial && !sort.IsNativeMaterial,"Floating library controls leaked over the viewer");
+            var fullscreen = window.FindControl<Button>("FullscreenButton")!;
+            window.WindowState = WindowState.Maximized;
+            await Wait(() => window.WindowState == WindowState.Maximized, "Viewer did not maximize");
+            fullscreen.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+            await Wait(() => window.WindowState == WindowState.FullScreen && fullscreen.Classes.Contains("Active"), "Fullscreen button did not enter fullscreen");
+            fullscreen.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+            await Wait(() => window.WindowState == WindowState.Maximized && !fullscreen.Classes.Contains("Active"), "Fullscreen button did not restore maximized state");
             await (Task)typeof(PhotosWindow).GetMethod("ReturnToLibrary",BindingFlags.NonPublic|BindingFlags.Instance)!.Invoke(window,null)!;
             await Wait(()=>search.IsNativeMaterial && sort.IsNativeMaterial,"Floating materials did not return with the library");
             window.Close(); window=null; smokeWindow=null; completed=true;
@@ -180,10 +187,13 @@ foreach (var dark in new[] { false, true })
     var sortTop=sortMaterial.TranslatePoint(default,window)!.Value;
     if (Math.Abs(searchMaterial.Bounds.X)> .1 || searchTop.X >= sortTop.X) throw new Exception("Search must float at the left edge of the gallery");
     if(Math.Abs(searchTop.Y-sortTop.Y)>.1 || searchMaterial.Bounds.Height>42 || sortMaterial.Bounds.Height>42) throw new Exception("Floating controls must share one compact row");
-    if(window.FindControl<Grid>("LibraryWorkspace")!.RowDefinitions.Count!=2) throw new Exception("Library header must not reserve a solid toolbar row");
+    if (window.FindControl<Grid>("LibraryWorkspace")!.RowDefinitions.Count != 3) throw new Exception("Library toolbar, gallery and footer must have separate rows");
     if(searchMaterial.IsNativeMaterial || sortMaterial.IsNativeMaterial) throw new Exception("Headless backend must use readable opaque material fallback");
     var smallScroll=window.FindControl<ScrollViewer>("LibraryScroll")!;
-    if(Math.Abs(tiles.Children.Cast<Control>().Max(t=>t.Bounds.Bottom)-(smallScroll.Viewport.Height-8))>1.1) throw new Exception($"Short library is not aligned to the bottom: bottom={tiles.Children.Cast<Control>().Max(t=>t.Bounds.Bottom)}, viewport={smallScroll.Viewport.Height}, panel={tiles.Bounds}, extent={smallScroll.Extent}, offset={smallScroll.Offset}");
+    var galleryTop = smallScroll.TranslatePoint(default, window)!.Value.Y;
+    if (galleryTop < searchTop.Y + searchMaterial.Bounds.Height ||
+        tiles.Children.Cast<Control>().Min(tile => tile.Bounds.Top) > 5)
+        throw new Exception("A short library must start immediately below the toolbar without overlapping it");
     Capture(window, $"library-{(dark ? "dark" : "light")}");
     Pump((Task)typeof(PhotosWindow).GetMethod("OpenPhoto",BindingFlags.NonPublic|BindingFlags.Instance)!.Invoke(window,new object[] { Path.Combine(fixtures,"Unreadable photo.png") })!);
     if (window.FindControl<Grid>("Viewer")!.IsVisible) throw new Exception("Unreadable image should keep the library visible");
@@ -193,6 +203,29 @@ foreach (var dark in new[] { false, true })
     Pump((Task)typeof(PhotosWindow).GetMethod("OpenPhoto",BindingFlags.NonPublic|BindingFlags.Instance)!.Invoke(window,new object[] { Path.Combine(fixtures,"Landscape 01.png") })!);
     if(window.FindControl<ToggleButton>("EditToggle")!.IsChecked==true || window.FindControl<Border>("EditPanel")!.IsVisible) throw new Exception("Photo opened in edit mode");
     Tick(5);
+    var fullscreenButton = window.FindControl<Button>("FullscreenButton")!;
+    if (ToolTip.GetPlacement(fullscreenButton) != PlacementMode.Top || ToolTip.GetVerticalOffset(fullscreenButton) >= 0)
+        throw new Exception("Fullscreen tooltip must open above and clear of the bottom-row pointer target");
+    window.WindowState = WindowState.Maximized;
+    Tick(4);
+    var fullscreenCenter = fullscreenButton.TranslatePoint(new Point(fullscreenButton.Bounds.Width / 2, fullscreenButton.Bounds.Height / 2), window)!.Value;
+    window.MouseMove(fullscreenCenter, RawInputModifiers.None);
+    Until(() => fullscreenButton.IsPointerOver && ToolTip.GetIsOpen(fullscreenButton),
+        "The fullscreen tooltip did not open while hovering the button");
+    Tick(20);
+    if (!fullscreenButton.IsPointerOver || !ToolTip.GetIsOpen(fullscreenButton))
+        throw new Exception("The tooltip interrupted the fullscreen button's hover state");
+    window.MouseDown(fullscreenCenter, MouseButton.Left);
+    window.MouseUp(fullscreenCenter, MouseButton.Left);
+    Tick(4);
+    if (window.WindowState != WindowState.FullScreen || !fullscreenButton.Classes.Contains("Active") || titleBar.IsVisible)
+        throw new Exception("Clicking fullscreen did not synchronize viewer controls and window chrome");
+    window.RaiseEvent(new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = Key.Escape });
+    Tick(4);
+    if (window.WindowState != WindowState.Maximized || fullscreenButton.Classes.Contains("Active") || !titleBar.IsVisible)
+        throw new Exception("Escape did not restore the maximized window after clicking fullscreen");
+    window.WindowState = WindowState.Normal;
+    Tick(4);
     var viewed=window.FindControl<Image>("PhotoImage")!;
     var originalPath=(string)typeof(PhotosWindow).GetField("_path",BindingFlags.NonPublic|BindingFlags.Instance)!.GetValue(window)!;
     var swipeCenter=viewed.TranslatePoint(new Point(viewed.Bounds.Width*.4,viewed.Bounds.Height*.5),window)!.Value;
@@ -364,7 +397,7 @@ foreach (var dark in new[] { false, true })
     {
         window.FindControl<Slider>("SizeSlider")!.Value=size; Tick(5);
         var cells=tiles.Children.Cast<Control>().GroupBy(c=>Math.Round(c.Bounds.Y)).OrderByDescending(g=>g.Count()).First();
-        if(Math.Abs(cells.Max(c=>c.Bounds.Right)-tiles.Bounds.Width)>.5) throw new Exception("Grid leaves a gap at the right edge");
+        if(Math.Abs(cells.Max(c=>c.Bounds.Right)-tiles.Bounds.Width)>.5) throw new Exception($"Grid does not fill its row at thumbnail size {size}: right edge {cells.Max(c=>c.Bounds.Right)}, panel width {tiles.Bounds.Width}, row tiles {cells.Count()}");
     }
     Tick(20);
     // The next window has a usable catalogue before any scan or Show call.

@@ -3,15 +3,22 @@ set -euo pipefail
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 app_configuration="${DAISYOS_APP_CONFIGURATION:-Release}"
 [[ "$app_configuration" == Release || "$app_configuration" == Debug ]] || { echo "DAISYOS_APP_CONFIGURATION must be Release or Debug." >&2; exit 1; }
+# Older installed native-session launchers call this checkout script directly
+# under the protected session process, without passing the skip-build option.
+skip_build="${DAISYOS_SYSTEM_APPS_SKIP_BUILD:-${DAISYOS_MEMORY_POLICY_ACTIVE:-0}}"
 files_binary="${1:-$repo_root/src/DaisyOS.Files/bin/$app_configuration/net10.0/DaisyOS.Files}"
-if [[ $# -eq 0 && ! -x "$files_binary" ]] && command -v dotnet >/dev/null 2>&1; then
+if [[ $# -eq 0 && "$skip_build" != 1 && ! -x "$files_binary" ]] && command -v dotnet >/dev/null 2>&1; then
   dotnet build "$repo_root/src/DaisyOS.Files/DaisyOS.Files.csproj" -c "$app_configuration" --disable-build-servers -m:1 -v:minimal
 fi
 data_home="${XDG_DATA_HOME:-$HOME/.local/share}"
 removed_apps="$data_home/daisyos/applications/removed-optional-applications"
 mkdir -p "$HOME/.local/bin" "$data_home/applications"
 if [[ ! -f "$removed_apps" ]] || ! grep -q -i -x Files "$removed_apps"; then
-  "$repo_root/scripts/install-files-app.sh" "$files_binary"
+  if [[ $# -eq 0 && "$skip_build" == 1 && ! -x "$files_binary" ]]; then
+    echo "Skipping standalone Files until it is built."
+  else
+    "$repo_root/scripts/install-files-app.sh" "$files_binary"
+  fi
 fi
 python3 "$repo_root/scripts/install-user-gaming-integration.py"
 data_home="${XDG_DATA_HOME:-$HOME/.local/share}"
@@ -23,11 +30,15 @@ for application in Mail Notes Settings TaskManager DiskManager AppInstaller Calc
   fi
   binary="$repo_root/src/DaisyOS.$application/bin/$app_configuration/net10.0/DaisyOS.$application"
   if [[ $# -gt 0 ]]; then binary="$(dirname "$1")/../$application/DaisyOS.$application"; fi
-  if [[ $# -eq 0 ]] && command -v dotnet >/dev/null 2>&1; then
+  if [[ $# -eq 0 && "$skip_build" != 1 ]] && command -v dotnet >/dev/null 2>&1; then
     if [[ ! -x "$binary" || "$repo_root/src/DaisyOS.Shell/bin/$app_configuration/net10.0/DaisyOS.Shell.dll" -nt "$binary" ]] ||
         find "$repo_root/src/DaisyOS.$application" "$repo_root/src/DaisyOS.Shell/Apps/$application" -maxdepth 3 -type f -newer "$binary" -print -quit 2>/dev/null | read -r _; then
       dotnet build "$repo_root/src/DaisyOS.$application/DaisyOS.$application.csproj" -c "$app_configuration" --disable-build-servers -m:1 -v:minimal
     fi
+  fi
+  if [[ $# -eq 0 && "$skip_build" == 1 && ! -x "$binary" ]]; then
+    echo "Skipping standalone $application until it is built."
+    continue
   fi
   [[ -x "$binary" ]] || { echo "Build DaisyOS.$application before installing it: $binary" >&2; exit 1; }
   binary="$(realpath "$binary")"

@@ -156,7 +156,7 @@ internal sealed class SystemAppWindowChrome : IDisposable
         }
     }
 
-    private void ToggleFullscreen()
+    internal void ToggleFullscreen()
     {
         if (_window.WindowState == WindowState.FullScreen)
         {

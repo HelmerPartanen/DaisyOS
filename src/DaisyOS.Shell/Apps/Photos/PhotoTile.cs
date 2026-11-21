@@ -10,6 +10,7 @@ namespace DaisyOS.Shell.Apps.Photos;
 /// <summary>A consistently sized library tile with explicit loading, failure and favorite states.</summary>
 internal sealed class PhotoTile : Button
 {
+    private const double Inset = 4, CaptionHeight = 18, CaptionGap = 5;
     private readonly Border _previewFrame;
     private readonly Image _image;
     private readonly DaisyIcon _placeholderIcon;
@@ -17,11 +18,13 @@ internal sealed class PhotoTile : Button
     private readonly TextBlock _placeholderLabel;
     private readonly Border _favorite;
 
+    protected override Type StyleKeyOverride => typeof(Button);
+
     public PhotoTile(string path, double size, bool favorite)
     {
         Tag = path;
         Classes.Add("PhotoTile");
-        Margin = default;
+        Padding = new Thickness(Inset);
         Avalonia.Automation.AutomationProperties.SetName(this, Path.GetFileName(path));
         ToolTip.SetTip(this, path);
         _image = new Image { Stretch = Stretch.UniformToFill, IsVisible = false };
@@ -34,42 +37,43 @@ internal sealed class PhotoTile : Button
             VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center,
             Spacing = 6, Children = { _placeholderIcon, _placeholderLabel }
         };
-        var heart = new DaisyIcon { Icon = "heart", Size = 14 };
+        var heart = new DaisyIcon { Icon = "heart", Size = 12 };
         heart.Bind(DaisyIcon.ForegroundProperty, this.GetResourceObservable("ActionPrimaryBrush"));
         _favorite = new Border
         {
-            Child = heart, CornerRadius = new CornerRadius(12), Padding = new Thickness(5),
-            Margin = new Thickness(6), HorizontalAlignment = HorizontalAlignment.Right,
+            Child = heart, CornerRadius = new CornerRadius(12), Padding = new Thickness(4),
+            Margin = new Thickness(5), HorizontalAlignment = HorizontalAlignment.Right,
             VerticalAlignment = VerticalAlignment.Top, IsVisible = favorite
         };
         _favorite.Bind(Border.BackgroundProperty, this.GetResourceObservable("SurfaceBaseSolidBrush"));
         _previewFrame = new Border
         {
-            CornerRadius = new CornerRadius(10), ClipToBounds = true,
+            CornerRadius = new CornerRadius(8), ClipToBounds = true,
             Child = new Grid { Children = { _image, _placeholder, _favorite } }
         };
         _previewFrame.Bind(Border.BackgroundProperty, this.GetResourceObservable("SurfaceSunkenBrush"));
         Content = new StackPanel
         {
-            Spacing = 8,
+            Spacing = CaptionGap,
             Children =
             {
                 _previewFrame,
                 new TextBlock
                 {
                     Text = Path.GetFileName(path), TextTrimming = TextTrimming.CharacterEllipsis,
-                    Margin = new Thickness(2, 0), Classes = { "Caption" }
+                    Height = CaptionHeight, Margin = new Thickness(2, 0), Classes = { "Caption" }
                 }
             }
         };
-        SetSize(size);
+        SetSize(new Size(size, HeightForSize(size)));
     }
 
     private PhotoImageCache? _cache;
     private PhotoImageCache.Lease? _lease;
     private CancellationTokenSource? _load;
     private string _identity = "";
-    public static double HeightForSize(double size) => (size - 12) * .75 + 40;
+    private const double TileChromeHeight = 2 * Inset + CaptionGap + CaptionHeight;
+    public static double HeightForSize(double width) => Math.Max(0, width - 2 * Inset) * .75 + TileChromeHeight;
     public void ConfigurePreview(PhotoImageCache cache) { _cache = cache; RefreshPreview(); }
     public async void RefreshPreview()
     {
@@ -97,11 +101,12 @@ internal sealed class PhotoTile : Button
         _load?.Cancel(); _load?.Dispose(); _load = null; _identity = "";
         _image.Source = null; _lease?.Dispose(); _lease = null;
     }
-    public void SetSize(double size)
+    public void SetSize(Size size)
     {
-        Width = size;
-        _previewFrame.Height = (size - 12) * .75;
-        Height = HeightForSize(size);
+        Width = size.Width;
+        Height = size.Height;
+        _previewFrame.Height = size.Height - TileChromeHeight;
+        UpdatePlaceholderLabel();
         RefreshPreview();
     }
 
@@ -110,9 +115,12 @@ internal sealed class PhotoTile : Button
         _image.Source = bitmap;
         _image.IsVisible = bitmap is not null;
         _placeholder.IsVisible = bitmap is null;
-        _placeholderLabel.IsVisible = bitmap is null;
-        if (bitmap is null) _placeholderIcon.Icon = "image-not-found-01";
+        _placeholderIcon.Icon = bitmap is null ? "image-not-found-01" : "image";
+        UpdatePlaceholderLabel();
     }
+
+    private void UpdatePlaceholderLabel() => _placeholderLabel.IsVisible =
+        _placeholderIcon.Icon == "image-not-found-01" && Width >= 76;
 
     public void SetFavorite(bool favorite) => _favorite.IsVisible = favorite;
 }

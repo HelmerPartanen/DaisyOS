@@ -410,11 +410,18 @@ public partial class PhotosWindow : Window
 
     private void ShowViewer(bool visible)
     {
+        if (Viewer.IsVisible != visible)
+        {
+            _toastTimer.Stop();
+            StatusToast.IsVisible = false;
+        }
+
         NavigationSidebar.IsVisible = !visible;
-        RootLayout.ColumnDefinitions = new ColumnDefinitions(visible ? "0,*" : "224,*");
         LibraryWorkspace.IsVisible = !visible;
         Viewer.IsVisible = visible;
-        ToolTip.SetTip(BackButton, _favoritesOnly ? "Back to favorites (Esc)" : "Back to library (Esc)");
+        var backLabel = _favoritesOnly ? "Back to favorites (Esc)" : "Back to library (Esc)";
+        ToolTip.SetTip(BackButton, backLabel);
+        AutomationProperties.SetName(BackButton, backLabel);
     }
 
     private async Task<bool> ConfirmDiscard()
@@ -465,9 +472,12 @@ public partial class PhotosWindow : Window
         if (_preview is null) return;
         var size = ImageScroll.Bounds.Size;
         if (size.Width < 1 || size.Height < 1) return;
-        var scale = Math.Min((size.Width - 32) / _preview.PixelSize.Width, (size.Height - 32) / _preview.PixelSize.Height);
-        scale = Math.Max(.001, scale);
-        var nativeScale = _document is null ? scale : Math.Min((size.Width - 32) / EditedSize().Width, (size.Height - 32) / EditedSize().Height);
+        const double inset = 12;
+        var width = Math.Max(1, size.Width - 2 * inset);
+        var height = Math.Max(1, size.Height - 2 * inset);
+        var scale = Math.Min(width / _preview.PixelSize.Width, height / _preview.PixelSize.Height);
+        var editedSize = _document is null ? _preview.PixelSize : EditedSize();
+        var nativeScale = Math.Min(width / editedSize.Width, height / editedSize.Height);
         _syncingZoom = true; ZoomSlider.Value = Math.Clamp(nativeScale * 100, 10, 400); _syncingZoom = false;
         ZoomLabel.Text = $"{nativeScale * 100:0}%";
         FitButton.IsChecked = true;
@@ -510,7 +520,6 @@ public partial class PhotosWindow : Window
             Math.Abs(1-(double)(CropBottom.Value ?? 0)/100-edits.CropBottom) > .00001;
         ResetButton.IsEnabled = available && (_document.IsEdited || pending || cropDraft || ResizeToggle.IsChecked == true);
         EditedBadge.IsVisible = _document.HasUnsavedChanges || pending;
-        EditedBadge.Text = "Unsaved edits";
         var index = _viewPaths.IndexOf(_path);
         PositionLabel.Text = $"{Math.Max(1, index + 1)} of {Math.Max(1, _viewPaths.Count)}";
         PreviousPhotoButton.IsEnabled = available && index > 0;
@@ -881,7 +890,7 @@ public partial class PhotosWindow : Window
 
     private async void OnLibrary(object? sender, RoutedEventArgs e)
     {
-        _favoritesOnly = false; Heading.Text = "Library";
+        _favoritesOnly = false;
         LibraryButton.Classes.Set("Active", true); FavoritesButton.Classes.Set("Active", false);
         _atLibraryEnd = true;
         await RefreshLibrary();
@@ -889,7 +898,7 @@ public partial class PhotosWindow : Window
 
     private async void OnFavorites(object? sender, RoutedEventArgs e)
     {
-        _favoritesOnly = true; Heading.Text = "Favorites";
+        _favoritesOnly = true;
         FavoritesButton.Classes.Set("Active", true); LibraryButton.Classes.Set("Active", false);
         _atLibraryEnd = true;
         await RefreshLibrary();
@@ -1142,14 +1151,13 @@ public partial class PhotosWindow : Window
         Status.Text = "Slideshow · A photo every 4 seconds";
     }
 
-    private void OnFullscreen(object? sender, RoutedEventArgs e) =>
-        WindowState = WindowState == WindowState.FullScreen ? WindowState.Normal : WindowState.FullScreen;
+    private void OnFullscreen(object? sender, RoutedEventArgs e) => _chrome.ToggleFullscreen();
 
     private void UpdateFullscreen()
     {
         if (FullscreenButton is null) return;
         var fullscreen = WindowState == WindowState.FullScreen;
-        FullscreenButton.IsChecked = fullscreen;
+        FullscreenButton.Classes.Set("Active", fullscreen);
         FullscreenIcon.Icon = fullscreen ? "arrow-shrink" : "full-screen";
         ToolTip.SetTip(FullscreenButton, fullscreen ? "Exit full screen (F11)" : "Full screen (F11)");
         AutomationProperties.SetName(FullscreenButton, fullscreen ? "Exit full screen" : "Full screen");
@@ -1180,8 +1188,7 @@ public partial class PhotosWindow : Window
         if (control && e.Key == Key.S) { OnSave(sender, e); e.Handled = true; return; }
         if (e.Key == Key.Escape)
         {
-            if (WindowState == WindowState.FullScreen) WindowState = WindowState.Normal;
-            else OnBack(sender, e);
+            OnBack(sender, e);
             e.Handled = true; return;
         }
         if (control && e.Key == Key.Z)

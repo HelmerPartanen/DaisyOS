@@ -11,6 +11,7 @@ pub async fn catalog(backend: &Path) -> Result<String, Box<dyn std::error::Error
     let mut command = Command::new(backend);
     command
         .arg("--catalog")
+        .env("QT_QPA_PLATFORM", "offscreen")
         .stdin(std::process::Stdio::null())
         .kill_on_drop(true);
     let output = tokio::time::timeout(Duration::from_secs(15), command.output()).await??;

@@ -491,21 +491,11 @@ ensure_shell_binary() {
     # edits are applied deliberately with `daisyos-native-development restart`,
     # which keeps the full build off the interactive boot path.
     if verify_shell_binary; then
-      for application in Files Mail Notes Settings TaskManager DiskManager AppInstaller Calculator AppStore UIKit Photos; do
-        if [[ ! -x "$source_root/src/DaisyOS.$application/bin/${DAISYOS_APP_CONFIGURATION:-Release}/net10.0/DaisyOS.$application" ]]; then
-          dotnet build "$source_root/src/DaisyOS.$application/DaisyOS.$application.csproj" -c "${DAISYOS_APP_CONFIGURATION:-Release}" --disable-build-servers -m:1 -v:minimal >> "$session_log" 2>&1 || return 1
-        fi
-      done
-      "$source_root/scripts/install-system-apps.sh" >> "$session_log" 2>&1 || return 1
       log_message "Using the existing DaisyOS build for fast native-session startup."
       return 0
     fi
 
     if repair_shell_build && verify_shell_binary; then
-      for application in Files Mail Notes Settings TaskManager DiskManager AppInstaller Calculator AppStore UIKit Photos; do
-        dotnet build "$source_root/src/DaisyOS.$application/DaisyOS.$application.csproj" -c "${DAISYOS_APP_CONFIGURATION:-Release}" --disable-build-servers -m:1 -v:minimal >> "$session_log" 2>&1 || return 1
-      done
-      "$source_root/scripts/install-system-apps.sh" >> "$session_log" 2>&1 || return 1
       log_message "Repaired the DaisyOS build and verified its compiled resources."
       return 0
     fi
@@ -521,10 +511,7 @@ ensure_shell_binary() {
 
   log_message "Building DaisyOS Native Development from $source_root."
   dotnet build "$source_root/src/DaisyOS.Shell/DaisyOS.Shell.csproj" -c "$shell_configuration" --disable-build-servers -m:1 -v:minimal >> "$session_log" 2>&1 || return 1
-  for application in Files Mail Notes Settings TaskManager DiskManager AppInstaller; do
-    dotnet build "$source_root/src/DaisyOS.$application/DaisyOS.$application.csproj" -c "${DAISYOS_APP_CONFIGURATION:-Release}" --disable-build-servers -m:1 -v:minimal >> "$session_log" 2>&1 || return 1
-  done
-  "$source_root/scripts/install-system-apps.sh" >> "$session_log" 2>&1
+  verify_shell_binary
 }
 
 ensure_application_launcher() {
@@ -538,8 +525,11 @@ ensure_application_launcher() {
       log_message "DaisyOS could not install its application launch service."
       return 1
     }
-  elif ! systemctl --user is-active --quiet daisy-launch.service; then
-    systemctl --user start daisy-launch.service >> "$session_log" 2>&1 || {
+  else
+    # The broker can start before KWin. Restart it after publishing the new
+    # socket so its application launch workers inherit the session display.
+    systemctl --user reset-failed daisy-launch.service >> "$session_log" 2>&1 || true
+    systemctl --user restart daisy-launch.service >> "$session_log" 2>&1 || {
       log_message "DaisyOS could not start its application launch service."
       return 1
     }
@@ -746,8 +736,11 @@ start_compositor_and_shell() {
     log_message "DaisyOS could not build for the native development session. Returning to the display manager."
     return 1
   fi
+  if ! DAISYOS_SYSTEM_APPS_SKIP_BUILD=1 "$source_root/scripts/install-system-apps.sh" >> "$session_log" 2>&1; then
+    log_message "Standalone application registration failed. See the session log for details."
+  fi
   if ! ensure_application_launcher; then
-    return 1
+    log_message "Continuing native desktop startup without the application launch service."
   fi
   if ! ensure_gaming_coordinator; then
     return 1
