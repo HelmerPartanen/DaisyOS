@@ -37,13 +37,11 @@ public partial class SettingsView
         };
         var position = Picker("Taskbar position", "taskbar.edge", preferences.Edge.ToString(),
             value => _ = Apply(preferences with { Edge = Enum.Parse<DockEdge>(value) }), "Bottom", "Left", "Top", "Right");
-        position.IsEnabled = preferences.Style == TaskbarStyle.Floating;
-        AddSection(Loc.Get("LAYOUT"), Loc.Get("The bottom bar spans the screen. Floating components can follow any screen edge."),
+        AddSection(Loc.Get("LAYOUT"), Loc.Get("The bar and floating components can follow any screen edge."),
             Picker("Taskbar style", "taskbar.style", preferences.Style == TaskbarStyle.BottomBar ? "Bottom bar" : "Floating",
                 value =>
                 {
                     var style = value == "Bottom bar" ? TaskbarStyle.BottomBar : TaskbarStyle.Floating;
-                    position.IsEnabled = style == TaskbarStyle.Floating;
                     _ = Apply(preferences with { Style = style });
                 }, "Floating", "Bottom bar"),
             position,

@@ -288,36 +288,55 @@ public sealed class DockPlacementTests
     }
 
     [AvaloniaTheory]
-    [InlineData(0, 52)]
-    [InlineData(1, 52)]
-    [InlineData(2, 55)]
-    public void BottomBarOccupiesAndBlursTheWholeBottomEdgeAndAutoHidesTogether(int size, int height)
+    [InlineData(DockEdge.Bottom, 0, 52)]
+    [InlineData(DockEdge.Bottom, 1, 52)]
+    [InlineData(DockEdge.Bottom, 2, 55)]
+    [InlineData(DockEdge.Top, 0, 52)]
+    [InlineData(DockEdge.Top, 1, 52)]
+    [InlineData(DockEdge.Top, 2, 55)]
+    [InlineData(DockEdge.Left, 0, 52)]
+    [InlineData(DockEdge.Left, 1, 52)]
+    [InlineData(DockEdge.Left, 2, 55)]
+    [InlineData(DockEdge.Right, 0, 52)]
+    [InlineData(DockEdge.Right, 1, 52)]
+    [InlineData(DockEdge.Right, 2, 55)]
+    public void BottomBarOccupiesAndBlursTheSelectedEdgeAndAutoHidesTogether(DockEdge edge, int size, int height)
     {
         var shell = new ShellView();
         var panel = (DockComponentsPanel)shell.DetachDesktopChromeForNativePanel();
         var floating = new TaskbarPreferences { Edge = DockEdge.Left };
-        shell.ApplyTaskbarPreferences(floating with { Style = TaskbarStyle.BottomBar }, size);
-        var window = new Window { Width = 900, Height = 82, Content = panel };
+        shell.ApplyTaskbarPreferences(floating with { Style = TaskbarStyle.BottomBar, Edge = edge }, size);
+        var vertical = DockGeometry.IsVertical(edge);
+        var window = new Window { Width = vertical ? 82 : 900, Height = vertical ? 900 : 82, Content = panel };
         using var blur = new KWinBlur(window, window, shell.GetDockBlurMaterials);
         window.Show();
         try
         {
             window.UpdateLayout();
             var bar = Assert.Single(shell.GetDockInputRectangles(panel));
-            Assert.Equal(DockEdge.Bottom, shell.DockEdge);
+            Assert.Equal(edge, shell.DockEdge);
             Assert.Equal(height, shell.DockReservedExtent);
-            Assert.Equal(new Rect(0, panel.Bounds.Height - height, panel.Bounds.Width, height), bar);
-            Assert.Equal(new Avalonia.Wayland.WaylandBlurRect(0, (int)bar.Y, (int)bar.Width, height),
+            var expected = edge switch
+            {
+                DockEdge.Top => new Rect(0, 0, panel.Bounds.Width, height),
+                DockEdge.Left => new Rect(0, 0, height, panel.Bounds.Height),
+                DockEdge.Right => new Rect(panel.Bounds.Width - height, 0, height, panel.Bounds.Height),
+                _ => new Rect(0, panel.Bounds.Height - height, panel.Bounds.Width, height)
+            };
+            Assert.Equal(expected, bar);
+            Assert.Equal(new Avalonia.Wayland.WaylandBlurRect((int)bar.X, (int)bar.Y, (int)bar.Width, (int)bar.Height),
                 Assert.Single(blur.BuildRegions()));
             Assert.Equal(Colors.Transparent, Assert.IsAssignableFrom<ISolidColorBrush>(shell.Taskbar.FindControl<Border>("TaskbarFill")!.Background).Color);
             Assert.Equal(Colors.Transparent, Assert.IsAssignableFrom<ISolidColorBrush>(shell.SystemBar.FindControl<Border>("SystemBarFill")!.Background).Color);
 
+            using var frame = window.CaptureRenderedFrame();
+            frame!.Save($"/tmp/daisy-fullbar-{edge}-{size}.png", Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
             shell.SetBottomBarAutoHide(true, true, true);
             Assert.Empty(shell.GetDockInputRectangles(panel));
             Assert.Empty(blur.BuildRegions());
-            var sensor = new Size(900, 2);
+            var sensor = vertical ? new Size(2, 900) : new Size(900, 2);
             Assert.Equal(new Rect(sensor), Assert.Single(shell.GetDockRevealRectangles(sensor)));
-            shell.RevealBottomBarAt(1, sensor.Width);
+            shell.RevealBottomBarAt(1, vertical ? sensor.Height : sensor.Width);
             window.UpdateLayout();
             Assert.Equal(bar, Assert.Single(shell.GetDockInputRectangles(panel)));
             Assert.True(shell.Taskbar.IsVisible);
@@ -332,7 +351,8 @@ public sealed class DockPlacementTests
             Assert.Equal(height + 6, shell.DockReservedExtent);
             var floatingRegions = blur.BuildRegions();
             Assert.NotEmpty(floatingRegions);
-            Assert.All(floatingRegions, region => Assert.True(region.Width < bar.Width));
+            Assert.All(floatingRegions, region => Assert.True(region.Width * region.Height < bar.Width * bar.Height));
+            using var floatingFrame = window.CaptureRenderedFrame();
             Assert.NotEqual(Colors.Transparent, Assert.IsAssignableFrom<ISolidColorBrush>(shell.Taskbar.FindControl<Border>("TaskbarFill")!.Background).Color);
         }
         finally { window.Close(); }
@@ -348,7 +368,7 @@ public sealed class DockPlacementTests
             await store.SaveAsync(new AppearanceSettings { Taskbar = new TaskbarPreferences { Style = TaskbarStyle.BottomBar, Edge = DockEdge.Right, Alignment = DockAlignment.End, ShowSystemBar = false, ShowTooltips = false, HideDelayMilliseconds = 2000, LockIconOrder = true } });
             var loaded = store.Load().Taskbar;
             Assert.Equal(TaskbarStyle.BottomBar, loaded.Style);
-            Assert.Equal(DockEdge.Bottom, loaded.EffectiveEdge);
+            Assert.Equal(DockEdge.Right, loaded.EffectiveEdge);
             Assert.Equal(DockEdge.Right, loaded.Edge); Assert.Equal(DockAlignment.End, loaded.Alignment);
             Assert.False(loaded.ShowSystemBar); Assert.False(loaded.ShowTooltips); Assert.True(loaded.LockIconOrder);
             Assert.Equal(2000, loaded.HideDelayMilliseconds);

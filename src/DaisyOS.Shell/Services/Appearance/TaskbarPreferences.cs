@@ -8,7 +8,7 @@ public sealed record TaskbarPreferences
 {
     public TaskbarStyle Style { get; init; }
     [global::System.Text.Json.Serialization.JsonIgnore]
-    public DockEdge EffectiveEdge => Style == TaskbarStyle.BottomBar ? DockEdge.Bottom : Edge;
+    public DockEdge EffectiveEdge => Edge;
     public DockEdge Edge { get; init; } = DockEdge.Bottom;
     public DockAlignment Alignment { get; init; } = DockAlignment.Center;
     public bool ShowSystemBar { get; init; } = true;

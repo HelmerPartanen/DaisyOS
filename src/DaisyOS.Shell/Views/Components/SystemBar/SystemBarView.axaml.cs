@@ -417,12 +417,8 @@ public partial class SystemBarView : UserControl
         if (_dateText is not null)
         {
             _dateText.IsVisible = showDate;
-            // The regional culture controls numeric order and separators. Keep
-            // the weekday in the shell language so an English DaisyOS session
-            // in Helsinki reads "Sun 23.8", not an unexpectedly translated
-            // label; a Finnish shell naturally renders "su 23.8" instead.
-            var numericDate = now.ToString(GetCompactDatePattern(culture.DateTimeFormat.ShortDatePattern), culture);
-            var dateValue = _verticalDock ? numericDate : $"{now.ToString("ddd", CultureInfo.CurrentCulture)} {numericDate}";
+            var datePreference = (Application.Current as App)?.GetPreference("time.date-format", "System default") ?? "System default";
+            var dateValue = FormatClockDate(now, culture, datePreference, _verticalDock);
             if (!string.Equals(dateValue, _lastDateValue, StringComparison.Ordinal))
             {
                 _lastDateValue = dateValue;
@@ -430,6 +426,14 @@ public partial class SystemBarView : UserControl
             }
         }
     }
+
+    internal static string FormatClockDate(DateTime now, CultureInfo culture, string preference, bool vertical) => preference switch
+    {
+        "Sat 11/21" => now.ToString(vertical ? "MM'/'dd" : "ddd MM'/'dd", CultureInfo.InvariantCulture),
+        "21.11" => now.ToString("dd'.'MM", CultureInfo.InvariantCulture),
+        _ => (vertical ? "" : now.ToString("ddd", CultureInfo.CurrentCulture) + " ") +
+             now.ToString(GetCompactDatePattern(culture.DateTimeFormat.ShortDatePattern), culture)
+    };
 
     private static string ResolveTimePattern(CultureInfo culture, string preference) => preference switch
     {

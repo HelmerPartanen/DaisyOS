@@ -60,7 +60,7 @@ public sealed class DockComponentsPanel : Panel
         var componentSpace = SizeFor(along, ReservedExtent);
         _media = IncludeMedia ? MeasureComponent(Children[0], componentSpace) : default;
         _system = IncludeSystemBar ? MeasureComponent(Children[2], componentSpace) : default;
-        BottomBarBackground?.Measure(new Size(along, ReservedExtent));
+        BottomBarBackground?.Measure(SizeFor(along, ReservedExtent));
         var centreSpace = Math.Max(40, along - Along(_media) - Along(_system) - 2 * (EdgeInset + ComponentGap));
         _taskbar = MeasureComponent(Children[1], SizeFor(centreSpace, ReservedExtent));
         return availableSize;
@@ -76,7 +76,10 @@ public sealed class DockComponentsPanel : Panel
             DockAlignment.Start => min, DockAlignment.End => max,
             _ => Math.Clamp((span - Along(_taskbar)) / 2, min, max)
         };
-        BottomBarBackground?.Arrange(new Rect(0, Math.Max(0, finalSize.Height - ReservedExtent), finalSize.Width, ReservedExtent));
+        var backgroundCross = Edge is DockEdge.Bottom or DockEdge.Right ? Math.Max(0, Across(finalSize) - ReservedExtent) : 0;
+        BottomBarBackground?.Arrange(Vertical
+            ? new Rect(backgroundCross, 0, ReservedExtent, finalSize.Height)
+            : new Rect(0, backgroundCross, finalSize.Width, ReservedExtent));
         ArrangeComponent(Children[0], _media, EdgeInset, finalSize);
         ArrangeComponent(Children[1], _taskbar, centre, finalSize);
         ArrangeComponent(Children[2], _system, Math.Max(EdgeInset, span - Along(_system) - EdgeInset), finalSize);

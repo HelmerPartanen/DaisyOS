@@ -2963,7 +2963,11 @@ namespace DaisyOS.Shell.Apps.System.Settings
                 PreferenceRow(Loc.Get("Set time automatically"), Loc.Get("Use an internet time service when available."), automaticTime),
                 currentTimeRow,
                 PreferenceRow(Loc.Get("Time zone"), Loc.Get("Choose where you are so time and daylight saving stay correct."), zonePicker),
-                timeFormatPicker);
+                timeFormatPicker,
+                Picker("Date format", "time.date-format",
+                    (Application.Current as App)?.GetPreference("time.date-format", "System default") ?? "System default",
+                    selected => (Application.Current as App)?.SetPreference("time.date-format", selected),
+                    "System default", "Sat 11/21", "21.11"));
 
             if (!status.AutomaticTime)
             {
