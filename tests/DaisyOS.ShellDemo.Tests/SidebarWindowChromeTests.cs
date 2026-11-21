@@ -18,6 +18,45 @@ namespace DaisyOS.ShellDemo.Tests;
 
 public sealed class SidebarWindowChromeTests
 {
+    [AvaloniaTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task CompleteWindowSurfaceHasTransparentCorners(bool dark)
+    {
+        var window = new SettingsWindow
+        {
+            RequestedThemeVariant = dark ? ThemeVariant.Dark : ThemeVariant.Light
+        };
+        window.Show();
+        try
+        {
+            foreach (var size in new[] { new Size(1000, 640), new Size(1100, 700) })
+            {
+                window.Width = size.Width;
+                window.Height = size.Height;
+                await Task.Delay(150);
+                Dispatcher.UIThread.RunJobs();
+                using var frame = window.CaptureRenderedFrame();
+                Assert.NotNull(frame);
+                var pixel = global::System.Runtime.InteropServices.Marshal.AllocHGlobal(4);
+                try
+                {
+                    foreach (var point in new[] { new PixelPoint(0, 0), new PixelPoint(frame.PixelSize.Width - 1, 0),
+                                 new PixelPoint(0, frame.PixelSize.Height - 1), new PixelPoint(frame.PixelSize.Width - 1, frame.PixelSize.Height - 1) })
+                    {
+                        frame.CopyPixels(new PixelRect(point, new PixelSize(1, 1)), pixel, 4, 4);
+                        Assert.Equal(0, global::System.Runtime.InteropServices.Marshal.ReadByte(pixel, 3));
+                    }
+                    frame.CopyPixels(new PixelRect(20, 20, 1, 1), pixel, 4, 4);
+                    Assert.Equal(255, global::System.Runtime.InteropServices.Marshal.ReadByte(pixel, 3));
+                }
+                finally { global::System.Runtime.InteropServices.Marshal.FreeHGlobal(pixel); }
+                frame.Save($"/tmp/daisy-window-corners-{dark}-{size.Width}.png");
+            }
+        }
+        finally { window.Close(); }
+    }
+
     [AvaloniaFact]
     public async Task AppWindowsKeepFullHeightSidebarsAndNativeCaptionStates()
     {

@@ -3,6 +3,9 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
+using Avalonia.Controls.Primitives;
+using Avalonia.Media;
+using Avalonia.VisualTree;
 using System.Runtime.CompilerServices;
 
 namespace DaisyOS.Shell.Apps;
@@ -23,6 +26,8 @@ internal sealed class SystemAppWindowChrome : IDisposable
     private WindowState _stateBeforeFullscreen = WindowState.Normal;
     private bool _isDisposed;
     private bool _reapplyQueued;
+    private Control? _templateRoot;
+    private readonly RectangleGeometry _surfaceClip = new();
 
     public SystemAppWindowChrome(
         Window window,
@@ -36,6 +41,10 @@ internal sealed class SystemAppWindowChrome : IDisposable
         _contentLayout = contentLayout;
         _normalRowDefinitions = normalRowDefinitions;
         _fullscreenRowDefinitions = fullscreenRowDefinitions;
+
+        // The native surface must preserve alpha outside the rounded template.
+        _window.TransparencyLevelHint = new[] { WindowTransparencyLevel.Transparent };
+        _window.TransparencyBackgroundFallback = Brushes.Transparent;
 
         // Clip the complete client surface at the window's rounded corners.
         // Clipping only the titlebar control leaves adjacent content and caption
@@ -57,10 +66,12 @@ internal sealed class SystemAppWindowChrome : IDisposable
         _window.PropertyChanged += OnWindowPropertyChanged;
         _window.Opened += OnWindowOpened;
         _window.Activated += OnWindowActivated;
+        _window.TemplateApplied += OnWindowTemplateApplied;
         _window.AddHandler(InputElement.KeyDownEvent, OnKeyDown, RoutingStrategies.Tunnel, handledEventsToo: true);
         _window.AddHandler(InputElement.PointerPressedEvent, OnEdgePointerPressed, RoutingStrategies.Tunnel);
         _window.AddHandler(InputElement.PointerMovedEvent, OnEdgePointerMoved, RoutingStrategies.Tunnel);
         ApplyWindowState();
+        AttachSurfaceClip();
     }
 
     public void Dispose()
@@ -70,6 +81,9 @@ internal sealed class SystemAppWindowChrome : IDisposable
         _window.PropertyChanged -= OnWindowPropertyChanged;
         _window.Opened -= OnWindowOpened;
         _window.Activated -= OnWindowActivated;
+        _window.TemplateApplied -= OnWindowTemplateApplied;
+        if (_templateRoot is not null)
+            _templateRoot.PropertyChanged -= OnTemplateRootPropertyChanged;
         _window.RemoveHandler(InputElement.KeyDownEvent, OnKeyDown);
         _window.RemoveHandler(InputElement.PointerPressedEvent, OnEdgePointerPressed);
         _window.RemoveHandler(InputElement.PointerMovedEvent, OnEdgePointerMoved);
@@ -122,6 +136,35 @@ internal sealed class SystemAppWindowChrome : IDisposable
             ApplyWindowState();
             QueueStateReapply();
         }
+    }
+
+    private void OnWindowTemplateApplied(object? sender, TemplateAppliedEventArgs e) => AttachSurfaceClip();
+
+    private void AttachSurfaceClip()
+    {
+        if (_templateRoot is not null)
+            _templateRoot.PropertyChanged -= OnTemplateRootPropertyChanged;
+        _templateRoot = _window.GetVisualChildren().OfType<Control>().FirstOrDefault();
+        if (_templateRoot is null) return;
+        // The Window template paints Background and transparency fallback behind
+        // Content. Clip the entire template, including titlebars and overlay layers.
+        _templateRoot.Clip = _surfaceClip;
+        _templateRoot.PropertyChanged += OnTemplateRootPropertyChanged;
+        UpdateSurfaceClip();
+    }
+
+    private void OnTemplateRootPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
+    {
+        if (e.Property == Visual.BoundsProperty) UpdateSurfaceClip();
+    }
+
+    private void UpdateSurfaceClip(WindowState? state = null)
+    {
+        _surfaceClip.Rect = new Rect(_templateRoot?.Bounds.Size ?? default);
+        var radius = SystemAppWindowPresentation.For(state ?? _window.WindowState,
+            _normalRowDefinitions, _fullscreenRowDefinitions).FillsDisplay ? 0 : 16;
+        _surfaceClip.RadiusX = radius;
+        _surfaceClip.RadiusY = radius;
     }
 
     private void OnWindowOpened(object? sender, EventArgs e)
@@ -224,6 +267,7 @@ internal sealed class SystemAppWindowChrome : IDisposable
         _contentLayout.RowDefinitions = new RowDefinitions(presentation.RowDefinitions);
         if (_windowFrame is not null)
             _windowFrame.CornerRadius = presentation.FillsDisplay ? default : new CornerRadius(16);
+        UpdateSurfaceClip(state);
         if (state != WindowState.Normal) _window.Cursor = null;
     }
 

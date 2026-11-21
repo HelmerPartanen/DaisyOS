@@ -9,6 +9,7 @@
 #include <KSharedConfig>
 #include <QDebug>
 #include <QPointer>
+#include <QSet>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -25,7 +26,9 @@ public:
     DaisyFrameEffect()
     {
         connect(KWin::effects, &KWin::EffectsHandler::windowDeleted, this,
-                [this](KWin::EffectWindow *w) { release(w); });
+                [this](KWin::EffectWindow *w) { release(w); m_watched.remove(w); });
+        connect(KWin::effects, &KWin::EffectsHandler::windowAdded, this,
+                [this](KWin::EffectWindow *w) { watch(w); sync(w); });
         reconfigure(ReconfigureAll);
         qInfo() << "DaisyFrame: initialized";
     }
@@ -62,7 +65,7 @@ public:
             }
             return QString::fromUtf8(QJsonDocument(frames).toJson(QJsonDocument::Compact));
         }
-        return QStringLiteral("DaisyFrame 2.1 (native scene outlines; %1 windows)").arg(m_frames.size());
+        return QStringLiteral("DaisyFrame 2.2 (native scene outlines; %1 windows)").arg(m_frames.size());
     }
     bool isActive() const override { return true; }
     int requestedEffectChainPosition() const override { return 99; }
@@ -71,6 +74,10 @@ public:
         auto config = KSharedConfig::openConfig(QStringLiteral("kwinrc"));
         config->reparseConfiguration();
         m_config = KConfigGroup(config, QStringLiteral("Round-Corners"));
+        for (auto *w : KWin::effects->stackingOrder()) {
+            watch(w);
+            sync(w);
+        }
         KWin::effects->addRepaintFull();
     }
     void prePaintWindow(KWin::RenderView *view, KWin::EffectWindow *w,
@@ -87,6 +94,26 @@ public:
         Effect::prePaintWindow(view, w, data);
     }
 private:
+    void sync(KWin::EffectWindow *w)
+    {
+        if (eligible(w)) update(w);
+        else release(w);
+    }
+    void watch(KWin::EffectWindow *w)
+    {
+        // Native scene clipping must exist before render views and opaque
+        // regions are built, including paths that skip prePaintWindow.
+        auto *window = w->window();
+        if (!window || m_watched.contains(w)) return;
+        m_watched.insert(w);
+        const auto refresh = [this, w] { sync(w); };
+        connect(window, &KWin::Window::frameGeometryChanged, this, refresh);
+        connect(window, &KWin::Window::activeChanged, this, refresh);
+        connect(window, &KWin::Window::fullScreenChanged, this, refresh);
+        connect(window, &KWin::Window::maximizedChanged, this, refresh);
+        connect(window, &KWin::Window::quickTileModeChanged, this, refresh);
+        connect(window, &KWin::Window::captionChanged, this, refresh);
+    }
     struct Frame {
         QPointer<KWin::Window> window;
         KWin::BorderRadius originalRadius;
@@ -188,6 +215,7 @@ private:
         return result;
     }
     std::map<KWin::EffectWindow *, Frame> m_frames;
+    QSet<KWin::EffectWindow *> m_watched;
     KConfigGroup m_config;
     bool m_painted = false;
 };

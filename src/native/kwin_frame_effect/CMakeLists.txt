@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.25)
 project(daisy_frame_effect LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_AUTOMOC ON)
-find_package(KWin 6.8 REQUIRED)
+find_package(KWin 6.7.5 REQUIRED)
 # Private compositor APIs: build against the running KWin, never ship a cached ABI.
 if(NOT KWin_VERSION VERSION_LESS 6.9)
     message(FATAL_ERROR "Review the frame effect against the KWin 6.9 API before building")

@@ -1,11 +1,15 @@
 # Daisy window frame
 
-The `daisyframe` plugin uses KWin 6.8's native scene graph: `Window::borderRadius`
+The `daisyframe` plugin uses KWin 6.7.5 and 6.8's native scene graph: `Window::borderRadius`
 clips client content, and two `OutlinedBorderItem` nodes draw inset bands inside
 the frame. KWin handles pixel snapping, color management, opacity, damage and
 window transformations. There is no offscreen texture, custom fragment shader,
 or second corner mask. Both SSD and CSD windows use this path. The decoration
 provides title bars, resize semantics and shadows without duplicating outlines.
+
+Scene geometry is applied when windows open, resize, activate or change state,
+and when configuration changes. It does not depend on per-window paint callbacks
+being called by the compositor's native scene path.
 
 The shell configures a single one-pixel border using `StrokeDefaultColor`: dark
 in the light theme, light in the dark theme, with the same opacity as dividers.
