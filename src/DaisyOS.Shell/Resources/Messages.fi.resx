@@ -7870,4 +7870,32 @@ Used by: src/DaisyOS.Shell/Services/DesktopIntegration/AuthenticationDialog.cs</
     <value>Tarkista sovellus ennen asentamista. Järjestelmäpaketit voivat vaatia ylläpitäjän tunnistautumisen.</value>
     <comment>Source: Review this application before installing. Native packages may request administrator authentication.</comment>
   </data>
+  <data name="Loc_8B796C775C19" xml:space="preserve">
+    <value>Alapalkki ulottuu koko näytön leveydelle. Leijuvat osat voi sijoittaa mille tahansa näytön reunalle.</value>
+    <comment>The bottom bar spans the screen. Floating components can follow any screen edge.</comment>
+  </data>
+  <data name="Loc_8281810289E0" xml:space="preserve">
+    <value>Tehtäväpalkin tyyli</value>
+    <comment>Taskbar style</comment>
+  </data>
+  <data name="Loc_56DD6D833C40" xml:space="preserve">
+    <value>Leijuva</value>
+    <comment>Floating</comment>
+  </data>
+  <data name="Loc_4DA0E3B1FE6A" xml:space="preserve">
+    <value>Alapalkki</value>
+    <comment>Bottom bar</comment>
+  </data>
+  <data name="Loc_4466D9CCCD46" xml:space="preserve">
+    <value>Valitse leijuvat osat tai yhtenäinen alapalkki</value>
+    <comment>Choose floating components or a single bottom bar</comment>
+  </data>
+  <data name="Loc_DF745AF97812" xml:space="preserve">
+    <value>Tuo tehtäväpalkki näkyviin viemällä osoitin näytön reunaan. Leijuvat osat tulevat näkyviin yksitellen.</value>
+    <comment>Hover at the screen edge to reveal the taskbar. Floating components reveal individually.</comment>
+  </data>
+  <data name="Loc_3D03833D31FD" xml:space="preserve">
+    <value>Palauta leijuva asettelu, sijainti alareunassa, oletuskoko ja näkyvät osat. Kiinnitetyt sovellukset ja niiden järjestys säilytetään.</value>
+    <comment>Restore the floating layout, bottom position, default size and visible components. Pinned apps and their order are kept.</comment>
+  </data>
 </root>

@@ -19,6 +19,10 @@
         <Grid x:Name="DesktopExperience">
             <desktop:DesktopView x:Name="Desktop" />
 
+            <Border x:Name="BottomBarBackground" IsVisible="False" ZIndex="-1"
+                    Background="{DynamicResource SurfaceBaseBrush}"
+                    BorderBrush="{DynamicResource ShellFrameOuterEdgeBrush}" BorderThickness="0,1,0,0" />
+
             <!-- In-window bottom chrome: no native surface or compositor blur region. -->
             <widgets:MediaWidget x:Name="MediaWidgetContent"
                                  HorizontalAlignment="Left"

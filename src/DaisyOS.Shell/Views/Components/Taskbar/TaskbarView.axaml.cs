@@ -93,8 +93,8 @@ namespace DaisyOS.Shell.Views.Components.Taskbar
         public bool IsContextMenuVisible => _contextMenuHost?.IsVisible == true;
 
         private TaskbarPreferences _dockPreferences = new();
-        internal bool IsVertical => DockGeometry.IsVertical(_dockPreferences.Edge);
-        internal DockEdge DockEdge => _dockPreferences.Edge;
+        internal bool IsVertical => DockGeometry.IsVertical(_dockPreferences.EffectiveEdge);
+        internal DockEdge DockEdge => _dockPreferences.EffectiveEdge;
         internal bool PreviewsEnabled => _dockPreferences.ShowWindowPreviews;
         private double PointerAxis(Point point) => IsVertical ? point.Y : point.X;
         private double GetItemPosition(Control item) => IsVertical ? Canvas.GetTop(item) : Canvas.GetLeft(item);

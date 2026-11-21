@@ -613,8 +613,8 @@ public partial class App : Application
                 InputPassthrough = true
             }, shell.DetachWallpaperForNativeBackground());
         var desktopSurface = backend.CreateWindow(LayerShellSurfaceOptions.DesktopItems(), shell);
-        var dockEdge = _appearanceSettings.Taskbar.Edge;
-        var dockExtent = ShellSurfacePlan.PanelExtent(dockEdge, _appearanceSettings.TaskbarSize, _appearanceSettings.Taskbar.ShowSystemBar);
+        var dockEdge = _appearanceSettings.Taskbar.EffectiveEdge;
+        var dockExtent = ShellSurfacePlan.PanelExtent(_appearanceSettings.Taskbar, _appearanceSettings.TaskbarSize);
         var panelSurface = backend.CreateWindow(
             DockGeometry.AtEdge(LayerShellSurfaceOptions.PrimaryPanel(_appearanceSettings.TaskbarAutoHide ? 0 : dockExtent),
                 dockEdge, (uint)(dockExtent + ShellSurfacePlan.PrimaryPanelShadowBleed)), panelContent);
@@ -729,17 +729,9 @@ public partial class App : Application
             surface.AddHandler(InputElement.PointerWheelChangedEvent, (_, _) => _recentPrefetch.Interaction(), RoutingStrategies.Tunnel, handledEventsToo: true);
             surface.AddHandler(InputElement.KeyDownEvent, (_, _) => _recentPrefetch.Interaction(), RoutingStrategies.Tunnel, handledEventsToo: true);
         }
-        // Publish the visible material frames themselves. Using the surrounding
-        // UserControls gave every panel a generic 16px mask, which disagreed
-        // with the 18px RoundedXL frame and exposed stair-stepped blur pixels
-        // when a saturated backdrop reached a corner.
-        _blurEffects.Add(new KWinBlur(panelSurface, panelSurface, () =>
-            new[]
-            {
-                shell.MediaWidget.FindControl<Border>("MediaFrame"),
-                shell.Taskbar.FindControl<Border>("TaskbarBody"),
-                shell.SystemBar.FindControl<Border>("SystemBarFrame")
-            }.OfType<Control>()));
+        var panelBlur = new KWinBlur(panelSurface, panelSurface, shell.GetDockBlurMaterials);
+        _blurEffects.Add(panelBlur);
+        shell.BottomChromeStateChanged += (_, _) => panelBlur.Invalidate();
         // Layer-shell has no native xdg_popup role, so Avalonia hosts desktop
         // context menus in the window's sibling PopupOverlayLayer. Scan and
         // observe the complete surface tree, not only the DesktopView subtree.

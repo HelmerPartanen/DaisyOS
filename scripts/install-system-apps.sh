@@ -31,8 +31,18 @@ for application in Mail Notes Settings TaskManager DiskManager AppInstaller Calc
   binary="$repo_root/src/DaisyOS.$application/bin/$app_configuration/net10.0/DaisyOS.$application"
   if [[ $# -gt 0 ]]; then binary="$(dirname "$1")/../$application/DaisyOS.$application"; fi
   if [[ $# -eq 0 && "$skip_build" != 1 ]] && command -v dotnet >/dev/null 2>&1; then
-    if [[ ! -x "$binary" || "$repo_root/src/DaisyOS.Shell/bin/$app_configuration/net10.0/DaisyOS.Shell.dll" -nt "$binary" ]] ||
-        find "$repo_root/src/DaisyOS.$application" "$repo_root/src/DaisyOS.Shell/Apps/$application" -maxdepth 3 -type f -newer "$binary" -print -quit 2>/dev/null | read -r _; then
+    app_source="$repo_root/src/DaisyOS.$application"
+    shell_source="$repo_root/src/DaisyOS.Shell"
+    built_app="$(dirname "$binary")/DaisyOS.$application.dll"
+    bundled_shell="$(dirname "$binary")/DaisyOS.Shell.dll"
+    source_dirs=("$app_source")
+    for view_source in "$shell_source/Apps/$application" "$shell_source/Apps/System/$application"; do
+      if [[ -d "$view_source" ]]; then source_dirs+=("$view_source"); fi
+    done
+    if [[ ! -x "$binary" || ! -f "$built_app" || ! -f "$bundled_shell" ||
+          "$shell_source/bin/$app_configuration/net10.0/DaisyOS.Shell.dll" -nt "$bundled_shell" ]] ||
+        find "${source_dirs[@]}" \
+          -type d \( -name bin -o -name obj \) -prune -o -type f -newer "$built_app" -print -quit 2>/dev/null | read -r _; then
       dotnet build "$repo_root/src/DaisyOS.$application/DaisyOS.$application.csproj" -c "$app_configuration" --disable-build-servers -m:1 -v:minimal
     fi
   fi

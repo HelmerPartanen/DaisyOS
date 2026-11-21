@@ -9,8 +9,29 @@
     Height="52"
     HorizontalAlignment="Left"
     VerticalAlignment="Bottom"
-    Margin="3,3,0,3">
+    Margin="3,3,0,3" Classes="DockComponent">
   <UserControl.Styles>
+    <Style Selector=".DockComponent:not(.BottomBar) Border#MediaFrame">
+      <Setter Property="BorderBrush" Value="{DynamicResource ShellFrameOuterEdgeBrush}"/>
+    </Style>
+    <Style Selector=".BottomBar Border#MediaFrame">
+      <Setter Property="BorderBrush" Value="Transparent"/>
+    </Style>
+    <Style Selector=".DockComponent:not(.BottomBar) Border#MediaInnerFrame">
+      <Setter Property="BorderBrush" Value="{DynamicResource ShellSurfaceInnerBorderBrush}"/>
+    </Style>
+    <Style Selector=".BottomBar Border#MediaInnerFrame">
+      <Setter Property="BorderBrush" Value="Transparent"/>
+    </Style>
+    <Style Selector=".DockComponent:not(.BottomBar) Border#MediaFill">
+      <Setter Property="Background" Value="{DynamicResource SurfaceBaseBrush}"/>
+    </Style>
+    <Style Selector=".BottomBar Border#MediaFill">
+      <Setter Property="Background" Value="Transparent"/>
+    </Style>
+    <Style Selector=".BottomBar Border#ArtworkTint">
+      <Setter Property="IsVisible" Value="False"/>
+    </Style>
     <Style Selector="Border.spectrumBar">
       <Setter Property="Background" Value="{DynamicResource ContentPrimaryBrush}" />
       <Setter Property="Opacity" Value="0.6" />
@@ -34,13 +55,13 @@
     <controls:ShellFrameBorder x:Name="MediaFrame"
             Height="52"
             Padding="0"
-            Background="Transparent" BorderBrush="{DynamicResource ShellFrameOuterEdgeBrush}" BorderThickness="{DynamicResource ShellFrameBorderThickness}"
+            Background="Transparent" BorderThickness="{DynamicResource ShellFrameBorderThickness}"
             CornerRadius="{DynamicResource RoundedXL}"
             PointerPressed="OnMediaPointerPressed">
-      <controls:ShellFrameBorder Background="Transparent"
-              BorderBrush="{DynamicResource ShellSurfaceInnerBorderBrush}" BackgroundSizing="InnerBorderEdge" BorderThickness="{DynamicResource ShellFrameBorderThickness}"
+      <controls:ShellFrameBorder x:Name="MediaInnerFrame" Background="Transparent"
+              BackgroundSizing="InnerBorderEdge" BorderThickness="{DynamicResource ShellFrameBorderThickness}"
               CornerRadius="{DynamicResource RoundedXLInset}">
-        <Border Background="{DynamicResource SurfaceBaseBrush}"
+        <Border x:Name="MediaFill"
                 CornerRadius="{DynamicResource RoundedXLDoubleInset}"
                 ClipToBounds="True">
           <Grid>

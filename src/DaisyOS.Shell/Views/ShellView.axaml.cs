@@ -30,12 +30,13 @@ namespace DaisyOS.Shell.Views
     {
         private TaskbarPreferences _taskbarPreferences = new();
         private DockComponentsPanel? _dockPanel;
-        public DockEdge DockEdge => _taskbarPreferences.Edge;
+        private bool IsSingleBottomBar => _taskbarPreferences.Style == TaskbarStyle.BottomBar;
+        public DockEdge DockEdge => _taskbarPreferences.EffectiveEdge;
         public double DockReservedExtent { get; private set; } = ShellSurfacePlan.PrimaryPanelExclusiveZone;
         public void ApplyTaskbarPreferences(TaskbarPreferences preferences, int taskbarSize)
         {
             _taskbarPreferences = preferences.Normalize();
-            DockReservedExtent = ShellSurfacePlan.PanelExtent(_taskbarPreferences.Edge, taskbarSize, _taskbarPreferences.ShowSystemBar);
+            DockReservedExtent = ShellSurfacePlan.PanelExtent(_taskbarPreferences, taskbarSize);
             _taskbarAutoHideTimer.Interval = _systemBarAutoHideTimer.Interval = _mediaAutoHideTimer.Interval = TimeSpan.FromMilliseconds(_taskbarPreferences.HideDelayMilliseconds);
             TaskbarContent.ApplyDockPreferences(_taskbarPreferences);
             SystemBarContent.SetDockEdge(DockEdge);
@@ -49,6 +50,16 @@ namespace DaisyOS.Shell.Views
                 MoveToNativePanel(SystemBarContent, _dockPanel);
                 DesktopExperience.Children.Add(_dockPanel);
             }
+            if (_dockPanel.BottomBarBackground is null)
+            {
+                MoveToNativePanel(BottomBarBackground, _dockPanel);
+                _dockPanel.BottomBarBackground = BottomBarBackground;
+                _dockPanel.PointerEntered += (_, _) => { if (IsSingleBottomBar) _taskbarAutoHideTimer.Stop(); };
+                _dockPanel.PointerExited += (_, _) => { if (IsSingleBottomBar) ScheduleTaskbarAutoHide(); };
+            }
+            TaskbarContent.Classes.Set("BottomBar", IsSingleBottomBar);
+            SystemBarContent.Classes.Set("BottomBar", IsSingleBottomBar);
+            MediaWidgetContent.Classes.Set("BottomBar", IsSingleBottomBar);
             _dockPanel.Edge = DockEdge;
             _dockPanel.DockAlignment = _taskbarPreferences.Alignment;
             _dockPanel.ReservedExtent = DockReservedExtent;
@@ -62,9 +73,32 @@ namespace DaisyOS.Shell.Views
             Desktop.SetDockEdge(DockEdge, DockReservedExtent);
             LauncherContent.FindControl<Grid>("LauncherContentGrid")!.Margin = DockGeometry.Inset(DockEdge, DockReservedExtent);
             ApplyBottomBarVisibility(immediate: true);
+            if (IsSingleBottomBar) ScheduleTaskbarAutoHide();
         }
 
-        public Rect[] GetDockInputRectangles(Visual surface) => new Control[] { MediaWidgetContent, TaskbarContent, SystemBarContent }
+        internal IEnumerable<Control> GetDockBlurMaterials()
+        {
+            if (IsSingleBottomBar)
+                return [BottomBarBackground];
+
+            // Match the rounded material frames used by the floating components.
+            return new[]
+            {
+                MediaWidgetContent.FindControl<Border>("MediaFrame"),
+                TaskbarContent.FindControl<Border>("TaskbarBody"),
+                SystemBarContent.FindControl<Border>("SystemBarFrame")
+            }.OfType<Control>();
+        }
+
+        public Rect[] GetDockInputRectangles(Visual surface)
+        {
+            if (_dockPanel?.BottomBarBackground is { IsVisible: true } background &&
+                background.Bounds.Width > 0 && background.TranslatePoint(default, surface) is { } origin)
+                return [new Rect(origin, background.Bounds.Size)];
+            return GetComponentInputRectangles(surface);
+        }
+
+        private Rect[] GetComponentInputRectangles(Visual surface) => new Control[] { MediaWidgetContent, TaskbarContent, SystemBarContent }
             .Where(control => control.IsVisible && control.IsHitTestVisible && control.Bounds.Width > 0 && control.Bounds.Height > 0)
             .Select(control =>
             {
@@ -75,6 +109,7 @@ namespace DaisyOS.Shell.Views
         public Rect[] GetDockRevealRectangles(Size sensorSize)
         {
             if (_dockPanel is null || !IsBottomEdgeSensorEnabled) return [];
+            if (IsSingleBottomBar) return [new Rect(sensorSize)];
             var vertical = DockGeometry.IsVertical(DockEdge);
             var sourceSpan = vertical ? _dockPanel.Bounds.Height : _dockPanel.Bounds.Width;
             var targetSpan = vertical ? sensorSize.Height : sensorSize.Width;
@@ -138,6 +173,11 @@ namespace DaisyOS.Shell.Views
                 {
                     _systemBarRevealed = true;
                     _systemBarAutoHideTimer.Stop();
+                    if (IsSingleBottomBar)
+                    {
+                        _taskbarRevealed = true;
+                        _taskbarAutoHideTimer.Stop();
+                    }
                     ApplyBottomBarVisibility();
                 }
                 else ScheduleSystemBarAutoHide();
@@ -190,12 +230,12 @@ namespace DaisyOS.Shell.Views
         public SystemBarView SystemBar => SystemBarContent;
         public DaisyOS.Shell.Views.Components.Widgets.MediaWidget MediaWidget => MediaWidgetContent;
         public event EventHandler? BottomChromeStateChanged;
-        public bool CanReleaseBottomWorkArea => _taskbarAutoHide && (_systemBarAutoHide || !_taskbarPreferences.ShowSystemBar) &&
+        public bool CanReleaseBottomWorkArea => IsSingleBottomBar ? _taskbarAutoHide : _taskbarAutoHide && (_systemBarAutoHide || !_taskbarPreferences.ShowSystemBar) &&
             (_mediaAutoHide || !Desktop.ViewModel.BottomMediaWidgetVisible);
         public bool IsBottomPanelInputPassthrough =>
             !TaskbarContent.IsVisible && !SystemBarContent.IsVisible && !MediaWidgetContent.IsVisible;
-        public bool IsBottomEdgeSensorEnabled => !_lockScreenActive && (_taskbarAutoHide || _systemBarAutoHide ||
-            (!_externalFullscreenActive && _mediaAutoHide && Desktop.ViewModel.BottomMediaWidgetVisible));
+        public bool IsBottomEdgeSensorEnabled => !_lockScreenActive && (_taskbarAutoHide || (!IsSingleBottomBar &&
+            (_systemBarAutoHide || (!_externalFullscreenActive && _mediaAutoHide && Desktop.ViewModel.BottomMediaWidgetVisible))));
         public bool IsExternalFullscreenActive => _externalFullscreenActive;
 
         private bool IsTaskbarVisibleByPreference => !_taskbarAutoHide || _taskbarRevealed || IsLauncherVisible;
@@ -266,6 +306,11 @@ namespace DaisyOS.Shell.Views
         public void RevealBottomBarAt(double pointerX, double outputWidth)
         {
             if (_lockScreenActive || !IsBottomEdgeSensorEnabled || outputWidth <= 0) return;
+            if (IsSingleBottomBar)
+            {
+                RevealTaskbarTemporarily();
+                return;
+            }
             var target = _dockPanel is not null
                 ? _dockPanel.ComponentAtEdgePosition(pointerX, outputWidth)
                 : (pointerX / outputWidth) switch { < 0.30 => 0, <= 0.72 => 1, >= 0.80 => 2, _ => -1 };
@@ -289,6 +334,13 @@ namespace DaisyOS.Shell.Views
                 _taskbarAutoHideTimer.Stop();
                 _systemBarAutoHideTimer.Stop();
                 ApplyBottomBarVisibility();
+                return;
+            }
+
+            if (IsSingleBottomBar)
+            {
+                ApplyBottomBarVisibility();
+                ScheduleTaskbarAutoHide();
                 return;
             }
 
@@ -349,6 +401,16 @@ namespace DaisyOS.Shell.Views
         {
             var taskbarVisible = !_lockScreenActive && (!_externalFullscreenActive || _taskbarAutoHide || IsLauncherVisible) && IsTaskbarVisibleByPreference;
             var systemBarVisible = _taskbarPreferences.ShowSystemBar && !_lockScreenActive && (!_externalFullscreenActive || _systemBarAutoHide || IsLauncherVisible) && (!_systemBarAutoHide || _systemBarRevealed || IsLauncherVisible);
+            var mediaVisible = !_lockScreenActive && !_externalFullscreenActive && Desktop.ViewModel.BottomMediaWidgetVisible &&
+                (!_mediaAutoHide || _mediaRevealed);
+            if (_dockPanel?.BottomBarBackground is { } background)
+                background.IsVisible = IsSingleBottomBar && taskbarVisible;
+            if (IsSingleBottomBar)
+            {
+                systemBarVisible = taskbarVisible && _taskbarPreferences.ShowSystemBar;
+                mediaVisible = taskbarVisible && Desktop.ViewModel.BottomMediaWidgetVisible;
+                immediate = true;
+            }
             _ = GuiMotion.SetVisibleAsync(
                 TaskbarContent,
                 TaskbarContent.FindControl<Border>("TaskbarBody")!,
@@ -365,8 +427,7 @@ namespace DaisyOS.Shell.Views
                 immediate,
                 DockGeometry.Slide(DockEdge, GuiMotion.ShellSlideDistance),
                 GuiMotion.ShellSlideDuration(this, systemBarVisible), fadeOnExit: false, fadeOnEnter: false);
-            SetBottomMediaWidgetVisible(!_lockScreenActive && !_externalFullscreenActive && Desktop.ViewModel.BottomMediaWidgetVisible &&
-                (!_mediaAutoHide || _mediaRevealed), immediate);
+            SetBottomMediaWidgetVisible(mediaVisible, immediate);
             NotifyBottomChromeStateChanged();
         }
 
@@ -374,6 +435,7 @@ namespace DaisyOS.Shell.Views
 
         private void ScheduleMediaAutoHide()
         {
+            if (IsSingleBottomBar) { ScheduleTaskbarAutoHide(); return; }
             _mediaAutoHideTimer.Stop();
             if (_mediaAutoHide && _mediaRevealed && !_externalFullscreenActive && !MediaWidgetContent.IsContextMenuVisible)
                 _mediaAutoHideTimer.Start();
@@ -397,6 +459,7 @@ namespace DaisyOS.Shell.Views
 
         private void ScheduleSystemBarAutoHide()
         {
+            if (IsSingleBottomBar) { ScheduleTaskbarAutoHide(); return; }
             _systemBarAutoHideTimer.Stop();
             if (_systemBarAutoHide && _systemBarRevealed && !IsLauncherVisible && !SystemBar.IsQuickSettingsVisible &&
                 !SystemBar.IsNotificationPanelVisible && !SystemBar.IsCalendarPanelVisible && !SystemBar.IsAppTrayVisible)
@@ -406,6 +469,8 @@ namespace DaisyOS.Shell.Views
         private void HideTaskbarIfUnhovered()
         {
             _taskbarAutoHideTimer.Stop();
+            if (IsSingleBottomBar && (_dockPanel?.IsPointerOver == true || MediaWidgetContent.IsContextMenuVisible ||
+                SystemBar.IsQuickSettingsVisible || SystemBar.IsNotificationPanelVisible || SystemBar.IsCalendarPanelVisible || SystemBar.IsAppTrayVisible)) return;
             if (!_taskbarAutoHide || !_taskbarRevealed || IsLauncherVisible ||
                 TaskbarContent.IsPointerOver || TaskbarContent.IsContextMenuVisible) return;
             if (DaisyOS.Shell.Services.Compositor.TaskbarPreviewState.IsShowing)

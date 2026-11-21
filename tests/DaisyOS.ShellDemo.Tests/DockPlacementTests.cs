@@ -9,6 +9,7 @@ using Avalonia.VisualTree;
 using DaisyOS.Shell.Apps.System.Settings;
 using DaisyOS.Shell.Controls;
 using DaisyOS.Shell.Services.Appearance;
+using DaisyOS.Shell.Services.Compositor;
 using DaisyOS.Shell.Services.Shell;
 using DaisyOS.Shell.Views;
 using Xunit;
@@ -143,7 +144,9 @@ public sealed class DockPlacementTests
             var view = window.FindControl<SettingsView>("SettingsContent")!;
             var content = view.FindControl<StackPanel>("CategoryContent")!;
             Assert.Equal(9, content.GetVisualDescendants().OfType<ToggleSwitch>().Count());
-            Assert.Equal(3, content.GetVisualDescendants().OfType<ComboBox>().Count());
+            var pickers = content.GetVisualDescendants().OfType<ComboBox>().ToArray();
+            Assert.Equal(4, pickers.Length);
+            Assert.Equal(new[] { "Floating", "Bottom bar" }, pickers[0].Items.Cast<ComboBoxItem>().Select(item => item.Tag));
             Assert.Single(content.GetVisualDescendants().OfType<QuickSettingsSlider>());
             var nav = view.FindControl<Button>("NavTaskbar")!;
             Assert.Equal("taskbar", Assert.Single(nav.GetVisualDescendants().OfType<DaisyIcon>()).Icon);
@@ -284,6 +287,57 @@ public sealed class DockPlacementTests
         finally { window.Close(); }
     }
 
+    [AvaloniaTheory]
+    [InlineData(0, 52)]
+    [InlineData(1, 52)]
+    [InlineData(2, 55)]
+    public void BottomBarOccupiesAndBlursTheWholeBottomEdgeAndAutoHidesTogether(int size, int height)
+    {
+        var shell = new ShellView();
+        var panel = (DockComponentsPanel)shell.DetachDesktopChromeForNativePanel();
+        var floating = new TaskbarPreferences { Edge = DockEdge.Left };
+        shell.ApplyTaskbarPreferences(floating with { Style = TaskbarStyle.BottomBar }, size);
+        var window = new Window { Width = 900, Height = 82, Content = panel };
+        using var blur = new KWinBlur(window, window, shell.GetDockBlurMaterials);
+        window.Show();
+        try
+        {
+            window.UpdateLayout();
+            var bar = Assert.Single(shell.GetDockInputRectangles(panel));
+            Assert.Equal(DockEdge.Bottom, shell.DockEdge);
+            Assert.Equal(height, shell.DockReservedExtent);
+            Assert.Equal(new Rect(0, panel.Bounds.Height - height, panel.Bounds.Width, height), bar);
+            Assert.Equal(new Avalonia.Wayland.WaylandBlurRect(0, (int)bar.Y, (int)bar.Width, height),
+                Assert.Single(blur.BuildRegions()));
+            Assert.Equal(Colors.Transparent, Assert.IsAssignableFrom<ISolidColorBrush>(shell.Taskbar.FindControl<Border>("TaskbarFill")!.Background).Color);
+            Assert.Equal(Colors.Transparent, Assert.IsAssignableFrom<ISolidColorBrush>(shell.SystemBar.FindControl<Border>("SystemBarFill")!.Background).Color);
+
+            shell.SetBottomBarAutoHide(true, true, true);
+            Assert.Empty(shell.GetDockInputRectangles(panel));
+            Assert.Empty(blur.BuildRegions());
+            var sensor = new Size(900, 2);
+            Assert.Equal(new Rect(sensor), Assert.Single(shell.GetDockRevealRectangles(sensor)));
+            shell.RevealBottomBarAt(1, sensor.Width);
+            window.UpdateLayout();
+            Assert.Equal(bar, Assert.Single(shell.GetDockInputRectangles(panel)));
+            Assert.True(shell.Taskbar.IsVisible);
+            Assert.True(shell.SystemBar.IsVisible);
+
+            shell.SetBottomBarAutoHide(false, false, false);
+            shell.ApplyTaskbarPreferences(floating, size);
+            Dispatcher.UIThread.RunJobs();
+            window.UpdateLayout();
+            Assert.Equal(DockEdge.Left, shell.DockEdge);
+            Assert.False(panel.BottomBarBackground!.IsVisible);
+            Assert.Equal(height + 6, shell.DockReservedExtent);
+            var floatingRegions = blur.BuildRegions();
+            Assert.NotEmpty(floatingRegions);
+            Assert.All(floatingRegions, region => Assert.True(region.Width < bar.Width));
+            Assert.NotEqual(Colors.Transparent, Assert.IsAssignableFrom<ISolidColorBrush>(shell.Taskbar.FindControl<Border>("TaskbarFill")!.Background).Color);
+        }
+        finally { window.Close(); }
+    }
+
     [Fact]
     public async Task PreferencesPersistAndInvalidValuesNormalize()
     {
@@ -291,12 +345,15 @@ public sealed class DockPlacementTests
         var store = new AppearanceSettingsStore(path);
         try
         {
-            await store.SaveAsync(new AppearanceSettings { Taskbar = new TaskbarPreferences { Edge = DockEdge.Right, Alignment = DockAlignment.End, ShowSystemBar = false, ShowTooltips = false, HideDelayMilliseconds = 2000, LockIconOrder = true } });
+            await store.SaveAsync(new AppearanceSettings { Taskbar = new TaskbarPreferences { Style = TaskbarStyle.BottomBar, Edge = DockEdge.Right, Alignment = DockAlignment.End, ShowSystemBar = false, ShowTooltips = false, HideDelayMilliseconds = 2000, LockIconOrder = true } });
             var loaded = store.Load().Taskbar;
+            Assert.Equal(TaskbarStyle.BottomBar, loaded.Style);
+            Assert.Equal(DockEdge.Bottom, loaded.EffectiveEdge);
             Assert.Equal(DockEdge.Right, loaded.Edge); Assert.Equal(DockAlignment.End, loaded.Alignment);
             Assert.False(loaded.ShowSystemBar); Assert.False(loaded.ShowTooltips); Assert.True(loaded.LockIconOrder);
             Assert.Equal(2000, loaded.HideDelayMilliseconds);
-            var invalid = new TaskbarPreferences { Edge = (DockEdge)99, Alignment = (DockAlignment)99, HideDelayMilliseconds = -1 }.Normalize();
+            var invalid = new TaskbarPreferences { Style = (TaskbarStyle)99, Edge = (DockEdge)99, Alignment = (DockAlignment)99, HideDelayMilliseconds = -1 }.Normalize();
+            Assert.Equal(TaskbarStyle.Floating, invalid.Style);
             Assert.Equal(DockEdge.Bottom, invalid.Edge); Assert.Equal(DockAlignment.Center, invalid.Alignment); Assert.Equal(300, invalid.HideDelayMilliseconds);
         }
         finally { File.Delete(path); }

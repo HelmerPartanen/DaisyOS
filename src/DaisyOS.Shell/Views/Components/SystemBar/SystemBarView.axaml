@@ -8,12 +8,30 @@
  xmlns:systemBar="clr-namespace:DaisyOS.Shell.Views.Components.SystemBar"
  HorizontalAlignment="Right"
  VerticalAlignment="Bottom"
- Margin="0,3,3,3">
+ Margin="0,3,3,3" Classes="DockComponent">
 
 <UserControl.Resources> <!-- Flyout has no second opaque frame; each popover owns its material card. --> <ControlTheme x:Key="SystemBarFlyoutPresenter" TargetType="FlyoutPresenter"> <Setter Property="Background" Value="Transparent"/> <Setter Property="BorderThickness" Value="0"/> <Setter Property="Padding" Value="0"/> <Setter Property="CornerRadius" Value="{DynamicResource RoundedNone}"/> </ControlTheme>
 </UserControl.Resources>
 
 <UserControl.Styles>
+    <Style Selector=".DockComponent:not(.BottomBar) Border#SystemBarFrame">
+      <Setter Property="BorderBrush" Value="{DynamicResource ShellFrameOuterEdgeBrush}"/>
+    </Style>
+    <Style Selector=".BottomBar Border#SystemBarFrame">
+      <Setter Property="BorderBrush" Value="Transparent"/>
+    </Style>
+    <Style Selector=".DockComponent:not(.BottomBar) Border#SystemBarInnerFrame">
+      <Setter Property="BorderBrush" Value="{DynamicResource ShellSurfaceInnerBorderBrush}"/>
+    </Style>
+    <Style Selector=".BottomBar Border#SystemBarInnerFrame">
+      <Setter Property="BorderBrush" Value="Transparent"/>
+    </Style>
+    <Style Selector=".DockComponent:not(.BottomBar) Border#SystemBarFill">
+      <Setter Property="Background" Value="{DynamicResource SurfaceBaseBrush}"/>
+    </Style>
+    <Style Selector=".BottomBar Border#SystemBarFill">
+      <Setter Property="Background" Value="Transparent"/>
+    </Style>
 
 <!-- ========================================================= -->
 <!-- SYSTEM BAR BUTTONS                                        -->
@@ -74,16 +92,16 @@
         HorizontalAlignment="Right"
         VerticalAlignment="Bottom"
         Padding="0"
-        Background="Transparent" BorderBrush="{DynamicResource ShellFrameOuterEdgeBrush}" BorderThickness="{DynamicResource ShellFrameBorderThickness}"
+        Background="Transparent" BorderThickness="{DynamicResource ShellFrameBorderThickness}"
         CornerRadius="{DynamicResource RoundedXL}">
 
   <controls:ShellFrameBorder x:Name="SystemBarInnerFrame" Background="Transparent"
-          BorderBrush="{DynamicResource ShellSurfaceInnerBorderBrush}" BackgroundSizing="InnerBorderEdge"
+          BackgroundSizing="InnerBorderEdge"
           BorderThickness="{DynamicResource ShellFrameBorderThickness}"
           CornerRadius="{DynamicResource RoundedXLInset}">
 
     <!-- The two frame pixels leave the original 4px content inset and 40px controls intact. -->
-    <Border x:Name="SystemBarFill" Background="{DynamicResource SurfaceBaseBrush}"
+    <Border x:Name="SystemBarFill"
             Padding="4"
             CornerRadius="{DynamicResource RoundedXLDoubleInset}"
             ClipToBounds="True">

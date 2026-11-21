@@ -100,6 +100,7 @@ namespace DaisyOS.Shell.Apps.System.Settings
         internal static IReadOnlyList<SettingsSearchEntry> SearchCatalog => SearchIndex;
         private static readonly SettingsSearchEntry[] SearchIndex =
         [
+            new("Taskbar", "LAYOUT", "Taskbar style", "Choose floating components or a single bottom bar", "taskbar style floating bottom bar layout"),
             new("Taskbar", "LAYOUT", "Taskbar position", "Place the taskbar, system bar and media controls on any screen edge", "taskbar dock position bottom left top right vertical alignment"),
             new("Desktop", "LAYOUT", "Desktop layout", "Arrange icons, widgets and desktop items", "desktop auto arrange alignment left right top bottom fill gaps lock icons widgets trash single click size"),
             new("Continuity", "CONTINUITY", "Device pairing", "Pair trusted DaisyOS devices on the local network", "continuity pair device laptop desktop lan"),

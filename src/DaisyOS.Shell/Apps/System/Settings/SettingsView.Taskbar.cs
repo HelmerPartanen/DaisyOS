@@ -35,12 +35,22 @@ public partial class SettingsView
             if (app is not null && (int)Math.Round(size.Value) != app.CurrentTaskbarSize)
                 await app.SetTaskbarSizeAsync((int)Math.Round(size.Value));
         };
-        AddSection(Loc.Get("LAYOUT"), Loc.Get("All three components follow the selected screen edge. Side panels keep icons and text upright."),
-            Picker("Taskbar position", "taskbar.edge", preferences.Edge.ToString(), value => _ = Apply(preferences with { Edge = Enum.Parse<DockEdge>(value) }), "Bottom", "Left", "Top", "Right"),
+        var position = Picker("Taskbar position", "taskbar.edge", preferences.Edge.ToString(),
+            value => _ = Apply(preferences with { Edge = Enum.Parse<DockEdge>(value) }), "Bottom", "Left", "Top", "Right");
+        position.IsEnabled = preferences.Style == TaskbarStyle.Floating;
+        AddSection(Loc.Get("LAYOUT"), Loc.Get("The bottom bar spans the screen. Floating components can follow any screen edge."),
+            Picker("Taskbar style", "taskbar.style", preferences.Style == TaskbarStyle.BottomBar ? "Bottom bar" : "Floating",
+                value =>
+                {
+                    var style = value == "Bottom bar" ? TaskbarStyle.BottomBar : TaskbarStyle.Floating;
+                    position.IsEnabled = style == TaskbarStyle.Floating;
+                    _ = Apply(preferences with { Style = style });
+                }, "Floating", "Bottom bar"),
+            position,
             Picker("App dock alignment", "taskbar.alignment", preferences.Alignment.ToString(), value => _ = Apply(preferences with { Alignment = Enum.Parse<DockAlignment>(value) }), "Start", "Center", "End"),
             PreferenceRow(Loc.Get("Taskbar size"), Loc.Get("Small, default or large app icons."), size));
         AddSection(Loc.Get("AUTO-HIDE"), null,
-            Switch("Auto-hide taskbar components", "Reveal each component by hovering over its position on the selected edge.", app?.TaskbarAutoHideEnabled ?? false,
+            Switch("Auto-hide taskbar components", "Hover at the screen edge to reveal the taskbar. Floating components reveal individually.", app?.TaskbarAutoHideEnabled ?? false,
                 async enabled => { if (app is not null) await app.SetBottomComponentsAutoHideAsync(enabled); }, "TaskbarAutoHideToggle"),
             Picker("Hide delay", "taskbar.hide-delay", preferences.HideDelayMilliseconds switch { 500 => "Short", 2000 => "Long", 4000 => "Very long", _ => "Normal" },
                 value => _ = Apply(preferences with { HideDelayMilliseconds = value switch { "Short" => 500, "Long" => 2000, "Very long" => 4000, _ => 1100 } }), "Short", "Normal", "Long", "Very long"));
@@ -72,6 +82,6 @@ public partial class SettingsView
             finally { reset.IsEnabled = true; }
         };
         AddSection(Loc.Get("RESET"), null,
-            PreferenceRow(Loc.Get("Restore taskbar defaults"), Loc.Get("Restore the bottom position, default size and visible components. Pinned apps and their order are kept."), reset));
+            PreferenceRow(Loc.Get("Restore taskbar defaults"), Loc.Get("Restore the floating layout, bottom position, default size and visible components. Pinned apps and their order are kept."), reset));
     }
 }

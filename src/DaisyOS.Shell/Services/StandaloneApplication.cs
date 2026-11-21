@@ -50,17 +50,18 @@ public static class StandaloneApplication
                     activate(window, args);
                 };
                 var stop = new CancellationTokenSource();
-                _ = ApplicationPipe.ServeAsync(name, async request =>
+                _ = Task.Run(() => ApplicationPipe.ServeAsync(name, async request =>
                 {
                     await Dispatcher.UIThread.InvokeAsync(() =>
                     {
-                        activate(window, request);
                         if (window.WindowState == WindowState.Minimized) window.WindowState = WindowState.Normal;
                         window.Activate();
+                        activate(window, request);
                     });
-                    await RequestShellAsync("activate-app:" + id);
+                    // A slow shell bridge must not hold the activation pipe open.
+                    _ = RequestShellAsync("activate-app:" + id);
                     return "ok";
-                }, stop.Token);
+                }, stop.Token));
                 app.Feedback.MessageShown += async (_, message) =>
                 {
                     if (!await RequestShellAsync("app-feedback:" + message))
@@ -88,7 +89,7 @@ public static class StandaloneApplication
         try
         {
             using var connection = new DBusConnection(DBusAddress.Session ?? throw new IOException("No session bus."));
-            await connection.ConnectAsync();
+            await connection.ConnectAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(3));
             MessageBuffer message;
             using (var writer = connection.GetMessageWriter())
             {

@@ -7,9 +7,27 @@
     HorizontalAlignment="Center"
     VerticalAlignment="Bottom"
     Margin="0,3,0,3"
-    ClipToBounds="False">
+    ClipToBounds="False" Classes="DockComponent">
 
   <UserControl.Styles>
+    <Style Selector=".DockComponent:not(.BottomBar) Border#TaskbarBody">
+      <Setter Property="BorderBrush" Value="{DynamicResource ShellFrameOuterEdgeBrush}"/>
+    </Style>
+    <Style Selector=".BottomBar Border#TaskbarBody">
+      <Setter Property="BorderBrush" Value="Transparent"/>
+    </Style>
+    <Style Selector=".DockComponent:not(.BottomBar) Border#TaskbarInnerFrame">
+      <Setter Property="BorderBrush" Value="{DynamicResource ShellSurfaceInnerBorderBrush}"/>
+    </Style>
+    <Style Selector=".BottomBar Border#TaskbarInnerFrame">
+      <Setter Property="BorderBrush" Value="Transparent"/>
+    </Style>
+    <Style Selector=".DockComponent:not(.BottomBar) Border#TaskbarFill">
+      <Setter Property="Background" Value="{DynamicResource SurfaceBaseBrush}"/>
+    </Style>
+    <Style Selector=".BottomBar Border#TaskbarFill">
+      <Setter Property="Background" Value="Transparent"/>
+    </Style>
     <Style Selector="Button.TaskbarApp">
       <Setter Property="Width" Value="40"/>
       <Setter Property="Height" Value="40"/>
@@ -123,7 +141,7 @@
             HorizontalAlignment="Center"
             VerticalAlignment="Center"
             Padding="0"
-            Background="Transparent" BorderBrush="{DynamicResource ShellFrameOuterEdgeBrush}" BorderThickness="{DynamicResource ShellFrameBorderThickness}"
+            Background="Transparent" BorderThickness="{DynamicResource ShellFrameBorderThickness}"
             CornerRadius="{DynamicResource RoundedXL}">
       <Border.Transitions>
         <Transitions>
@@ -133,12 +151,11 @@
 
       <controls:ShellFrameBorder x:Name="TaskbarInnerFrame"
               Background="Transparent"
-              BorderBrush="{DynamicResource ShellSurfaceInnerBorderBrush}" BackgroundSizing="InnerBorderEdge"
+              BackgroundSizing="InnerBorderEdge"
               BorderThickness="{DynamicResource ShellFrameBorderThickness}"
               CornerRadius="{DynamicResource RoundedXLInset}">
         <!-- The two frame pixels leave the original 4px content inset and 40px controls intact. -->
         <Border x:Name="TaskbarFill"
-                Background="{DynamicResource SurfaceBaseBrush}"
                 Padding="4"
                 CornerRadius="{DynamicResource RoundedXLDoubleInset}"
                 ClipToBounds="True">

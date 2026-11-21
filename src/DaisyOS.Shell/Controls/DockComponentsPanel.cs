@@ -12,6 +12,7 @@ public sealed class DockComponentsPanel : Panel
     public double ReservedExtent { get; set; } = 58;
     public bool IncludeMedia { get; set; } = true;
     public bool IncludeSystemBar { get; set; } = true;
+    public Border? BottomBarBackground { get; set; }
     private const double EdgeInset = 3;
     private const double ComponentGap = 8;
     private Size _media, _taskbar, _system;
@@ -54,18 +55,19 @@ public sealed class DockComponentsPanel : Panel
 
     protected override Size MeasureOverride(Size availableSize)
     {
-        if (Children.Count != 3) return availableSize;
+        if (Children.Count < 3) return availableSize;
         var along = Math.Max(1, Along(availableSize));
         var componentSpace = SizeFor(along, ReservedExtent);
         _media = IncludeMedia ? MeasureComponent(Children[0], componentSpace) : default;
         _system = IncludeSystemBar ? MeasureComponent(Children[2], componentSpace) : default;
+        BottomBarBackground?.Measure(new Size(along, ReservedExtent));
         var centreSpace = Math.Max(40, along - Along(_media) - Along(_system) - 2 * (EdgeInset + ComponentGap));
         _taskbar = MeasureComponent(Children[1], SizeFor(centreSpace, ReservedExtent));
         return availableSize;
     }
     protected override Size ArrangeOverride(Size finalSize)
     {
-        if (Children.Count != 3) return finalSize;
+        if (Children.Count < 3) return finalSize;
         var span = Along(finalSize);
         var min = IncludeMedia ? Along(_media) + EdgeInset + ComponentGap : EdgeInset;
         var max = Math.Max(min, span - (IncludeSystemBar ? Along(_system) + EdgeInset + ComponentGap : EdgeInset) - Along(_taskbar));
@@ -74,6 +76,7 @@ public sealed class DockComponentsPanel : Panel
             DockAlignment.Start => min, DockAlignment.End => max,
             _ => Math.Clamp((span - Along(_taskbar)) / 2, min, max)
         };
+        BottomBarBackground?.Arrange(new Rect(0, Math.Max(0, finalSize.Height - ReservedExtent), finalSize.Width, ReservedExtent));
         ArrangeComponent(Children[0], _media, EdgeInset, finalSize);
         ArrangeComponent(Children[1], _taskbar, centre, finalSize);
         ArrangeComponent(Children[2], _system, Math.Max(EdgeInset, span - Along(_system) - EdgeInset), finalSize);
