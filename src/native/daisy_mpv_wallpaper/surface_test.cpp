@@ -55,6 +55,7 @@ int main(int argc,char **argv) {
     DaisyMpvColor color{}; color.hdr=argc>3 ? std::atoi(argv[3]) : 0; color.peak_nits=1000; color.start_seconds=argc>4 ? std::atof(argv[4]) : 0;
     auto player=daisy_mpv_create(h.display,h.surface,argv[1],960,540,1,&color); if(!player) return 5;
     auto start=std::chrono::steady_clock::now(); int last_second=-1; bool failed=false; int64_t paused_submitted=0;
+    void *previous_player=nullptr;
     while(!h.closed) {
         int elapsed=std::chrono::duration_cast<std::chrono::seconds>(std::chrono::steady_clock::now()-start).count();
         if(elapsed>=seconds) break;
@@ -64,6 +65,16 @@ int main(int argc,char **argv) {
         DaisyMpvStats stats{}; daisy_mpv_stats(player,&stats);
         if(stats.state==3) { std::fprintf(stderr,"FAIL: %s\n",stats.message);failed=true;break; }
         if(elapsed!=last_second) {
+            if(elapsed==3 && argc>5) {
+                previous_player=player;
+                daisy_mpv_pause(previous_player,1);
+                player=daisy_mpv_create(h.display,h.surface,argv[5],960,540,1,&color);
+                if(!player) { failed=true; break; }
+            }
+            if(previous_player && stats.submitted>0 && elapsed>3) {
+                daisy_mpv_destroy(previous_player);
+                previous_player=nullptr;
+            }
             std::printf("t=%d state=%d hdr=%d managed=%d depth=%d submitted=%lld presented=%lld discarded=%lld max_interval_us=%lld position=%.3f\n",elapsed,stats.state,stats.hdr_active,stats.color_managed,stats.buffer_depth,(long long)stats.submitted,(long long)stats.presented,(long long)stats.discarded,(long long)stats.max_interval_us,stats.position_seconds); fflush(stdout);
             last_second=elapsed;
             if(elapsed==10) { daisy_mpv_pause(player,1); }
@@ -77,6 +88,7 @@ int main(int argc,char **argv) {
     DaisyMpvStats stats{}; daisy_mpv_stats(player,&stats);
     if(stats.presented==0 || stats.submitted>int64_t(seconds)*61 || (color.hdr && !stats.hdr_active)) failed=true;
     daisy_mpv_destroy(player);
+    if(previous_player) daisy_mpv_destroy(previous_player);
     xdg_toplevel_destroy(top); xdg_surface_destroy(surface); wl_surface_destroy(h.surface); wl_buffer_destroy(h.buffer); munmap(pixels,bytes);
     xdg_wm_base_destroy(h.shell); wl_shm_destroy(h.shm); wl_compositor_destroy(h.compositor); wl_registry_destroy(registry); wl_display_disconnect(h.display);
     return failed ? 6 : 0;

@@ -3279,9 +3279,12 @@ public partial class App : Application
             throw new FileNotFoundException("The selected wallpaper could not be found.", wallpaperUri);
         }
 
-        if (WallpaperFileTypes.IsVideo(safeWallpaperUri)
+        // The desktop presentation below already validates decoding and keeps the
+        // current wallpaper until a frame is ready. A separate cold decoder probe
+        // can time out before GPU initialization finishes and reject valid videos.
+        if (_shellView?.ShellWallpaper is null && WallpaperFileTypes.IsVideo(safeWallpaperUri)
             && !safeWallpaperUri.StartsWith("avares://", StringComparison.OrdinalIgnoreCase)
-            && !await VideoWallpaperService.CanPlayAsync(WallpaperSource.ResolveWallpaperPath(safeWallpaperUri), TimeSpan.FromSeconds(2)))
+            && !await VideoWallpaperService.CanPlayAsync(WallpaperSource.ResolveWallpaperPath(safeWallpaperUri), TimeSpan.FromSeconds(20)))
         {
             Feedback.Show(Loc.Get("This video can’t be used as a wallpaper. Your current wallpaper is unchanged."));
             return;

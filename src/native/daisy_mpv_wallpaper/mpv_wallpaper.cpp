@@ -286,6 +286,7 @@ public:
         if(count<1) throw std::runtime_error("No wallpaper EGL pixel format");
         EGLint red=0; eglGetConfigAttrib(egl_display,config,EGL_RED_SIZE,&red);
         want_hdr=want_hdr && red>=10;
+        std::fprintf(stderr,"[wallpaper-mpv] Negotiating video surface color\n");
         managed=display && describe(want_hdr);
         if(display && !managed) {
             want_hdr=false;
@@ -295,10 +296,12 @@ public:
         hdr=want_hdr;
         reported_depth=depth;
         EGLint context_attrs[]={EGL_CONTEXT_MAJOR_VERSION,3,EGL_CONTEXT_MINOR_VERSION,3,EGL_CONTEXT_OPENGL_PROFILE_MASK,EGL_CONTEXT_OPENGL_CORE_PROFILE_BIT,EGL_NONE};
+        std::fprintf(stderr,"[wallpaper-mpv] Creating video EGL context\n");
         egl_context=eglCreateContext(egl_display,config,EGL_NO_CONTEXT,context_attrs);
         if(egl_context==EGL_NO_CONTEXT) egl_context=eglCreateContext(egl_display,config,EGL_NO_CONTEXT,nullptr);
         if(display) {
             egl_window=wl_egl_window_create(surface,std::max(1,int(width*scale)),std::max(1,int(height*scale)));
+            std::fprintf(stderr,"[wallpaper-mpv] Creating video EGL window\n");
             egl_surface=eglCreateWindowSurface(egl_display,config,reinterpret_cast<EGLNativeWindowType>(egl_window),nullptr);
         } else {
             EGLint attrs[]={EGL_WIDTH,width,EGL_HEIGHT,height,EGL_NONE};
@@ -332,16 +335,17 @@ public:
             option("loop-file","inf"); option("keep-open","yes"); option("video-unscaled","no"); option("panscan","1");
             option("target-prim",hdr ? "bt.2020" : sdr_target.c_str());
             option("target-trc",hdr ? "pq" : managed ? "gamma2.2" : "srgb");
+            // Share precision with the preview path so its color checks also
+            // cover live playback. FP16 SDR output must not pass through rgba8.
+            option("fbo-format","rgba16f");
             if(display) {
                 // High-efficiency wallpaper rendering for live playback
                 option("scale","bilinear"); option("cscale","bilinear"); option("dscale","bilinear");
                 option("correct-downscaling","no");
-                option("fbo-format",hdr ? "rgba16f" : (depth==10 ? "rgb10_a2" : "rgba8"));
                 option("framedrop","decoder");
                 option("display-fps-override",std::to_string(fps_cap.load()).c_str());
             } else {
                 option("scale","spline36"); option("cscale","spline36"); option("dscale","mitchell");
-                option("fbo-format","rgba16f");
                 option("framedrop","vo");
             }
             int ret=mpv_initialize(core); if(ret<0) throw std::runtime_error(mpv_error_string(ret));
