@@ -248,6 +248,7 @@ public sealed class LauncherPagingTests
             .Select(i => new AppEntry($"app-{i}", $"App {i:00}", "", "", false)).ToArray();
         var model = new LauncherViewModel(null, apps);
         var launcher = new LauncherView(model);
+        launcher.Resources["MotionDurationShellEnter"] = TimeSpan.Zero;
         var window = new Window { Width = 1280, Height = 900, Content = launcher };
         window.Show();
         try
@@ -299,6 +300,48 @@ public sealed class LauncherPagingTests
             Assert.Equal(1, incoming.Opacity);
         }
         finally { window.Close(); }
+    }
+
+    [AvaloniaFact]
+    public async Task MouseWheelKeepsPageSnapshotsUntilTheSwipeSettlementCompletes()
+    {
+        var model = new LauncherViewModel(null, Enumerable.Range(0, 100)
+            .Select(i => new AppEntry($"app-{i}", $"App {i:00}", "", "", false)).ToArray());
+        var launcher = new LauncherView(model);
+        launcher.Resources["MotionDurationShellEnter"] = TimeSpan.FromMilliseconds(240);
+        var window = new Window { Width = 1280, Height = 900, Content = launcher };
+        window.Show();
+        try
+        {
+            window.UpdateLayout();
+            var current = launcher.CurrentPageGrid;
+            var neighbour = launcher.NeighbourPageGrid;
+            var snapshot = current.ItemsSource;
+            var viewport = launcher.FindControl<Grid>("LauncherPageViewport")!;
+            var point = viewport.TranslatePoint(new Point(20, 20), window)!.Value;
+            using var pointer = new Pointer(Pointer.GetNextFreeId(), PointerType.Mouse, true);
+            void Wheel(double delta) => viewport.RaiseEvent(new PointerWheelEventArgs(
+                viewport, pointer, window, point, 1000, new PointerPointProperties(),
+                KeyModifiers.None, new Vector(0, delta)));
+            Wheel(-1);
+            Assert.Equal(0, model.PageIndex);
+            Assert.Same(snapshot, current.ItemsSource);
+            Assert.True(neighbour.IsVisible);
+            Assert.Equal(1, current.Opacity);
+            Assert.Equal(1, neighbour.Opacity);
+            Wheel(-3); // A burst must not rebind either moving page.
+            Assert.Same(snapshot, current.ItemsSource);
+            for (var attempt = 0; attempt < 60 && model.PageIndex == 0; attempt++)
+            {
+                await Task.Delay(16);
+                using var frame = window.CaptureRenderedFrame();
+            }
+            Assert.Equal(1, model.PageIndex);
+            Assert.Same(neighbour, launcher.CurrentPageGrid);
+            Assert.Equal(model.GetPageApps(1), launcher.CurrentPageGrid.ItemsSource);
+            Assert.True(launcher.CurrentPageGrid.IsHitTestVisible);
+        }
+        finally { launcher.CloseImmediate(); window.Close(); }
     }
 
     [AvaloniaFact]

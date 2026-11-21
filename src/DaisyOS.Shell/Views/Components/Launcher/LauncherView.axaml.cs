@@ -506,6 +506,7 @@ public partial class LauncherView : UserControl
         if (ViewModel.ShowUnifiedSearch || IsWithinFlyout(e.Source as Visual ?? this)) return;
         if (e.IsPrecise)
         {
+            _pageStepTarget = null;
             e.Handled = true;
             var time = e.Timestamp > 0 ? (long)e.Timestamp : Environment.TickCount64;
             DragPage(e.GetScrollDelta(), time);
@@ -520,9 +521,23 @@ public partial class LauncherView : UserControl
         var delta = Math.Abs(e.Delta.X) > Math.Abs(e.Delta.Y) ? e.Delta.X : e.Delta.Y;
         _pageWheelDelta += delta;
         if (Math.Abs(_pageWheelDelta) < 1) return;
-        ViewModel.GoToPage(ViewModel.PageIndex + (_pageWheelDelta < 0 ? 1 : -1));
+        NavigatePage(ViewModel.PageIndex + (_pageWheelDelta < 0 ? 1 : -1));
         _pageWheelDelta = 0;
         _lastPageChangeTime = now;
+    }
+
+    // Discrete mouse input uses the same two page surfaces and settlement as a swipe.
+    // Keep the visible page intact until its neighbour has reached the viewport.
+    private int? _pageStepTarget;
+    private void NavigatePage(int target)
+    {
+        if (_pageDragging || target == ViewModel.PageIndex || target < 0 || target >= ViewModel.PageCount) return;
+        DragPage(new Vector(-Math.Sign(target - ViewModel.PageIndex) * 4, 0), Environment.TickCount64);
+        _pageStepTarget = target;
+        _pageVelocity.Reset();
+        _pageDragOffset = 0;
+        RenderPageDrag(0);
+        SettlePageDrag(forceCommit: true);
     }
 
     private readonly DispatcherTimer _pageDragIdle = new() { Interval = TimeSpan.FromMilliseconds(500) };
@@ -582,8 +597,8 @@ public partial class LauncherView : UserControl
     {
         var current = _applicationGrid;
         var neighbour = _outgoingPageGrid;
-        var direction = offset < 0 ? 1 : -1;
-        var index = ViewModel.PageIndex + direction;
+        var direction = _pageStepTarget is { } target ? Math.Sign(target - ViewModel.PageIndex) : offset < 0 ? 1 : -1;
+        var index = _pageStepTarget ?? ViewModel.PageIndex + direction;
         var valid = index >= 0 && index < ViewModel.PageCount;
         var changed = _dragNeighbour != index || neighbour.ItemsSource is null;
         if (changed)
@@ -602,7 +617,7 @@ public partial class LauncherView : UserControl
         neighbour.RenderTransform = _pageNeighbourTransform;
     }
 
-    private void SettlePageDrag(long? releaseTime = null)
+    private void SettlePageDrag(long? releaseTime = null, bool forceCommit = false)
     {
         _pageDragIdle.Stop();
         if (!_pageDragging)
@@ -613,15 +628,15 @@ public partial class LauncherView : UserControl
         }
         var generation = ++_dragGeneration;
         var from = _pageDragOffset;
-        var direction = from < 0 ? 1 : -1;
-        var targetPage = ViewModel.PageIndex + direction;
+        var direction = _pageStepTarget is { } target ? Math.Sign(target - ViewModel.PageIndex) : from < 0 ? 1 : -1;
+        var targetPage = _pageStepTarget ?? ViewModel.PageIndex + direction;
         // The idle fallback represents a missing axis_stop, not a stationary finger.
         var velocity = _pageVelocity.VelocityAt(releaseTime ?? _pageVelocity.LastMotionTime);
         // A new swipe can choose a fresh axis even while this one settles.
         _pageHorizontal = null;
         _pageAxisTravel = default;
         _pageVelocity.Reset();
-        var commit = LauncherSwipePhysics.ShouldCommit(from, velocity, PageStride) &&
+        var commit = (forceCommit || LauncherSwipePhysics.ShouldCommit(from, velocity, PageStride)) &&
             targetPage >= 0 && targetPage < ViewModel.PageCount;
         var to = commit ? -direction * PageStride : 0;
         TimeSpan? start = null;
@@ -682,6 +697,7 @@ public partial class LauncherView : UserControl
         _pageAxisTravel = default;
         _pageVelocity.Reset();
         _dragNeighbour = -1;
+        _pageStepTarget = null;
         _applicationGrid.IsHitTestVisible = true;
     }
 
@@ -811,7 +827,7 @@ public partial class LauncherView : UserControl
             };
             Avalonia.Automation.AutomationProperties.SetName(button, Loc.Format("Page {0} of {1}", index + 1, ViewModel.PageCount));
             ToolTip.SetTip(button, Loc.Format("Page {0} of {1}", index + 1, ViewModel.PageCount));
-            button.Click += (_, _) => ViewModel.GoToPage(page);
+            button.Click += (_, _) => NavigatePage(page);
             host.Children.Add(button);
         }
     }
