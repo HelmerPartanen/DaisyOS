@@ -148,10 +148,10 @@ PATH="$temp_dir/bin:$PATH" \
   "$control" restart
 
 for application in Files Notes Settings TaskManager DiskManager AppInstaller; do
-  grep -Fxq "build $fake_checkout/src/DaisyOS.$application/DaisyOS.$application.csproj -c Release --no-restore --disable-build-servers -m:1 -v:minimal" "$temp_dir/dotnet-arguments"
+  grep -Fxq "build $fake_checkout/src/DaisyOS.$application/DaisyOS.$application.csproj -c Release --disable-build-servers -m:1 -v:minimal" "$temp_dir/dotnet-arguments"
 done
-grep -Fxq "build $fake_checkout/src/DaisyOS.Shell/DaisyOS.Shell.csproj -c Debug -f net10.0 --no-restore --disable-build-servers -m:1 -v:minimal" "$temp_dir/dotnet-arguments"
-grep -Fxq "build $fake_checkout/src/DaisyOS.Shell/DaisyOS.Shell.csproj -c Release -f net10.0 --no-restore --disable-build-servers -m:1 -v:minimal" "$temp_dir/dotnet-arguments"
+grep -Fxq "build $fake_checkout/src/DaisyOS.Shell/DaisyOS.Shell.csproj -c Debug -f net10.0 --disable-build-servers -m:1 -v:minimal" "$temp_dir/dotnet-arguments"
+grep -Fxq "build $fake_checkout/src/DaisyOS.Shell/DaisyOS.Shell.csproj -c Release -f net10.0 --disable-build-servers -m:1 -v:minimal" "$temp_dir/dotnet-arguments"
 grep -Fxq "pid=$fixture_pid" "$temp_dir/runtime/daisyos-native-development/restart.request"
 if kill -0 "$fixture_pid" 2>/dev/null; then
   echo "The restart controller did not terminate the requested shell process." >&2
