@@ -55,6 +55,10 @@ public:
                     {QStringLiteral("bands"), bands},
                     {QStringLiteral("outerWidth"), frame.outer->outline().thickness()},
                     {QStringLiteral("innerWidth"), frame.inner->outline().thickness()},
+                    {QStringLiteral("outerOpacity"), frame.outer->opacity()},
+                    {QStringLiteral("innerOpacity"), frame.inner->opacity()},
+                    {QStringLiteral("outerColorAlpha"), frame.outer->outline().color().alpha()},
+                    {QStringLiteral("innerColorAlpha"), frame.inner->outline().color().alpha()},
                     {QStringLiteral("width"), w->frameGeometry().width()},
                     {QStringLiteral("height"), w->frameGeometry().height()},
                     {QStringLiteral("borderX"), frame.outer->position().x()},
@@ -94,6 +98,16 @@ public:
         Effect::prePaintWindow(view, w, data);
     }
 private:
+    static void setOutline(KWin::OutlinedBorderItem *item, qreal thickness, QColor color,
+                           const KWin::BorderRadius &radius)
+    {
+        // KWin's border shader expects premultiplied input, but passes QColor's
+        // channels through unchanged. Let scene opacity premultiply an opaque
+        // color, preserving correct blending and color management.
+        item->setOpacity(color.alphaF());
+        color.setAlpha(255);
+        item->setOutline(KWin::BorderOutline(thickness, color, radius));
+    }
     void sync(KWin::EffectWindow *w)
     {
         if (eligible(w)) update(w);
@@ -166,16 +180,16 @@ private:
         const qreal outer = square ? 0.0 : number(active ? "OutlineThickness" : "InactiveOutlineThickness", 1, 16);
         const qreal inner = square ? 0.0 : number(active ? "SecondOutlineThickness" : "InactiveSecondOutlineThickness", 1, 16);
         const KWin::RectF rect(QPointF(0, 0), w->frameGeometry().size());
-        frame.inner->setOutline(KWin::BorderOutline(inner,
+        setOutline(frame.inner.get(), inner,
             color(active ? "SecondOutlineColor" : "InactiveSecondOutlineColor",
                 active ? "ActiveSecondOutlineAlpha" : "InactiveSecondOutlineAlpha", QColor(255, 255, 255, 26)),
-            KWin::BorderRadius(std::max<qreal>(0.0, radius - outer - inner))));
+            KWin::BorderRadius(std::max<qreal>(0.0, radius - outer - inner)));
         frame.inner->setInnerRect(rect.adjusted(outer + inner, outer + inner, -outer - inner, -outer - inner));
         frame.inner->setVisible(inner > 0);
-        frame.outer->setOutline(KWin::BorderOutline(outer,
+        setOutline(frame.outer.get(), outer,
             color(active ? "OutlineColor" : "InactiveOutlineColor",
                 active ? "ActiveOutlineAlpha" : "InactiveOutlineAlpha", QColor(0, 0, 0, 153)),
-            KWin::BorderRadius(std::max<qreal>(0.0, radius - outer))));
+            KWin::BorderRadius(std::max<qreal>(0.0, radius - outer)));
         frame.outer->setInnerRect(rect.adjusted(outer, outer, -outer, -outer));
         frame.outer->setVisible(outer > 0);
         if (!m_painted) {

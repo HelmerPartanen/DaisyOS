@@ -18,8 +18,10 @@ daisyframeEnabled=true
 [Round-Corners]
 OutlineColor=#ff0000
 SecondOutlineColor=#00ff00
-ActiveOutlineAlpha=255
-ActiveSecondOutlineAlpha=255
+ActiveOutlineAlpha=38
+InactiveOutlineAlpha=38
+ActiveSecondOutlineAlpha=76
+InactiveSecondOutlineAlpha=76
 INI
 if [[ -n "${2:-}" ]]; then
     cat >> "$fixture/config/kwinrc" <<'INI'

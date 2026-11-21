@@ -55,4 +55,31 @@ with tempfile.TemporaryDirectory(prefix="daisy-video-color-") as directory:
                 assert mean <= 2 and maximum <= 4, (path.name, mean, maximum)
                 assert actual == preview(path), "Static source gained temporal noise or exposure changes"
                 print(path.name, f"mean error={mean:.3f}, max={maximum}, repeat stable")
+    # Colored near-black gradients expose precision loss that flat swatches miss.
+    # The live and preview renderers deliberately share their FBO format.
+    path = pathlib.Path(directory) / "shadow-gradient.mp4"
+    run(["-f", "lavfi", "-i",
+         "nullsrc=s=128x72:r=30:d=1,format=yuv420p10le,"
+         "geq=lum=64+192*X/W:cb=512+32*Y/H:cr=512-32*Y/H,"
+         "setparams=color_primaries=smpte432:color_trc=bt470m:colorspace=bt709:range=tv",
+         "-c:v", "libx265", "-x265-params", "lossless=1:pools=none:frame-threads=2:log-level=error",
+         "-color_primaries", "smpte432", "-color_trc", "bt470m", "-colorspace", "bt709",
+         "-color_range", "tv", "-y", str(path)])
+    linear = run(["-i", str(path), "-vf",
+                  "zscale=pin=smpte432:tin=bt470m:min=bt709:rin=tv:p=709:t=linear:m=gbr:r=full,format=gbrpf32le",
+                  "-frames:v", "1", "-pix_fmt", "gbrpf32le", "-f", "rawvideo", "-"])
+    count = WIDTH * HEIGHT
+    floats = struct.unpack("<" + "f" * (count * 3), linear)
+    expected = bytearray()
+    for i in range(count):
+        for index in [count + i, i, 2 * count + i]:
+            value = max(0.0, min(1.0, floats[index]))
+            value = 12.92 * value if value <= 0.0031308 else 1.055 * value ** (1 / 2.4) - 0.055
+            expected.append(round(value * 255))
+        expected.append(255)
+    actual = preview(path)
+    errors = [abs(a - b) for i, (a, b) in enumerate(zip(actual, expected)) if i % 4 != 3]
+    mean = sum(errors) / len(errors)
+    assert mean <= .55, ("Shadow gradient lost precision", mean)
+    print(f"Shadow gradient mean error={mean:.3f}")
 print("GPU preview color checks passed")
