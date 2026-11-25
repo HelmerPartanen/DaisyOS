@@ -21,9 +21,7 @@
     <Style Selector="Button.CalcTile:not(.IconButton)">
       <Setter Property="CornerRadius" Value="{DynamicResource RoundedLG}" />
     </Style>
-    <Style Selector="Button.CalcTile:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="{DynamicResource ActionSecondaryBrush}" />
-    </Style>
+
     <Style Selector="Button.CalcTile:pressed /template/ ContentPresenter#PART_ContentPresenter">
       <Setter Property="Background" Value="{DynamicResource ActionSecondaryHoverBrush}" />
     </Style>
@@ -36,9 +34,7 @@
       <Setter Property="Foreground" Value="{DynamicResource ContentOnActionBrush}" />
       <Setter Property="FontSize" Value="{DynamicResource TypeSizeHeading}" />
     </Style>
-    <Style Selector="Button.CalcTile.Operator:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="{DynamicResource ActionPrimaryHoverBrush}" />
-    </Style>
+
     <Style Selector="Button.CalcTile.Operator:pressed /template/ ContentPresenter#PART_ContentPresenter">
       <Setter Property="Background" Value="{DynamicResource ActionPrimaryPressedBrush}" />
     </Style>
@@ -47,9 +43,7 @@
       <Setter Property="Background" Value="Transparent" />
       <Setter Property="FontSize" Value="{DynamicResource TypeSizeBody}" />
     </Style>
-    <Style Selector="Button.CalcTile.ScientificFunction:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="{DynamicResource StateHoverBrush}" />
-    </Style>
+
     <Style Selector="Button.CalcTile.ScientificFunction:pressed /template/ ContentPresenter#PART_ContentPresenter">
       <Setter Property="Background" Value="{DynamicResource StatePressedBrush}" />
     </Style>
@@ -66,13 +60,11 @@
       <Setter Property="FontSize" Value="{DynamicResource TypeSizeHeading}" />
       <Setter Property="Margin" Value="3" />
     </Style>
-    <Style Selector="Button.EqualsTile:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="{DynamicResource ActionPrimaryHoverBrush}" />
-    </Style>
+
     <Style Selector="Button.EqualsTile:pressed /template/ ContentPresenter#PART_ContentPresenter">
       <Setter Property="Background" Value="{DynamicResource ActionPrimaryPressedBrush}" />
     </Style>
-    
+
     <Style Selector="Button.CalcTile.Operator TextBlock, Button.CalcTile.Operator AccessText, Button.EqualsTile TextBlock, Button.EqualsTile AccessText">
       <Setter Property="Foreground" Value="{DynamicResource ContentOnActionBrush}" />
     </Style>

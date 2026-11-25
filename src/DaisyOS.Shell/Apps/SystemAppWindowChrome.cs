@@ -55,7 +55,7 @@ internal sealed class SystemAppWindowChrome : IDisposable
             _windowFrame = new Border
             {
                 Background = Avalonia.Media.Brushes.Transparent,
-                CornerRadius = new CornerRadius(16),
+                CornerRadius = new CornerRadius(12),
                 ClipToBounds = true,
                 Child = content
             };
@@ -162,7 +162,7 @@ internal sealed class SystemAppWindowChrome : IDisposable
     {
         _surfaceClip.Rect = new Rect(_templateRoot?.Bounds.Size ?? default);
         var radius = SystemAppWindowPresentation.For(state ?? _window.WindowState,
-            _normalRowDefinitions, _fullscreenRowDefinitions).FillsDisplay ? 0 : 16;
+            _normalRowDefinitions, _fullscreenRowDefinitions).FillsDisplay ? 0 : 12;
         _surfaceClip.RadiusX = radius;
         _surfaceClip.RadiusY = radius;
     }
@@ -266,7 +266,7 @@ internal sealed class SystemAppWindowChrome : IDisposable
         _titleBar.IsVisible = presentation.TitleBarVisible;
         _contentLayout.RowDefinitions = new RowDefinitions(presentation.RowDefinitions);
         if (_windowFrame is not null)
-            _windowFrame.CornerRadius = presentation.FillsDisplay ? default : new CornerRadius(16);
+            _windowFrame.CornerRadius = presentation.FillsDisplay ? default : new CornerRadius(12);
         UpdateSurfaceClip(state);
         if (state != WindowState.Normal) _window.Cursor = null;
     }

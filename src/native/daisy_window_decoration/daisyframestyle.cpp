@@ -47,14 +47,6 @@ void DaisyFramePainter::paint(QPainter *painter,
     painter->setBrush(colors.outerEdge);
     maximized ? painter->drawRect(rect) : painter->drawRoundedRect(rect, radius, radius);
 
-    const QRectF highlight = inset(rect, metrics.outerStroke);
-    painter->setBrush(colors.innerHighlight);
-    maximized
-        ? painter->drawRect(highlight)
-        : painter->drawRoundedRect(highlight,
-                                   std::max<qreal>(0.0, radius - metrics.outerStroke),
-                                   std::max<qreal>(0.0, radius - metrics.outerStroke));
-
     const QRectF content = inset(rect, metrics.thickness);
     painter->setBrush(colors.surfaceBase);
     maximized

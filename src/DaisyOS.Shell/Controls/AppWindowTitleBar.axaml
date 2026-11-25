@@ -16,18 +16,11 @@
       <Setter Property="HorizontalContentAlignment" Value="Center" />
       <Setter Property="VerticalContentAlignment" Value="Center" />
     </Style>
-    <Style Selector="Button.CaptionButton:not(.CaptionClose):pointerover /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="{DynamicResource StateHoverBrush}" />
-    </Style>
+
     <Style Selector="Button.CaptionButton:not(.CaptionClose):pressed /template/ ContentPresenter#PART_ContentPresenter">
       <Setter Property="Background" Value="{DynamicResource StatePressedBrush}" />
     </Style>
-    <Style Selector="Button.CaptionClose:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="{DynamicResource ActionDangerHoverBrush}" />
-    </Style>
-    <Style Selector="Button.CaptionClose:pointerover">
-      <Setter Property="Foreground" Value="{DynamicResource CaptionCloseGlyphBrush}" />
-    </Style>
+
     <Style Selector="Button.CaptionClose:pressed /template/ ContentPresenter#PART_ContentPresenter">
       <Setter Property="Background" Value="{DynamicResource ActionDangerPressedBrush}" />
     </Style>

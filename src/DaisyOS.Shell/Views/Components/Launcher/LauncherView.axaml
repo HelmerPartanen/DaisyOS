@@ -97,7 +97,7 @@
               RenderTransformOrigin="50%,50%" ClipToBounds="False">
       <controls:ShellFrameBorder x:Name="LauncherInnerFrame" Background="Transparent"
               BorderBrush="{DynamicResource ShellSurfaceInnerBorderBrush}" BackgroundSizing="InnerBorderEdge"
-              BorderThickness="{DynamicResource ShellFrameBorderThickness}" CornerRadius="{DynamicResource RoundedXXLInset}">
+              BorderThickness="0" CornerRadius="{DynamicResource RoundedXXLInset}">
       <Border x:Name="LauncherPanelClip" Classes="LauncherBackdrop" ClipToBounds="True"
               CornerRadius="{DynamicResource RoundedXXLDoubleInset}">
       <Grid x:Name="LauncherInteractiveContent"
@@ -112,18 +112,6 @@
             <Setter Property="CornerRadius" Value="{DynamicResource RadiusCircle}" />
             <Setter Property="Padding" Value="0" />
             <Setter Property="RenderTransform" Value="none" />
-            <Setter Property="Transitions">
-              <Transitions>
-                <TransformOperationsTransition Property="RenderTransform" Duration="{DynamicResource MotionDurationFast}" Easing="{StaticResource MotionEaseMove}" />
-              </Transitions>
-            </Setter>
-          </Style>
-          <Style Selector="Button.LauncherUtility:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource LauncherTileHoverBrush}" />
-            <Setter Property="BorderBrush" Value="Transparent" />
-          </Style>
-          <Style Selector="Button.LauncherUtility:pressed">
-            <Setter Property="RenderTransform" Value="scale(0.92)" />
           </Style>
 
           <!-- Command-search treatment on the top focal axis using standard system search height. -->
@@ -145,18 +133,8 @@
             <Setter Property="HorizontalContentAlignment" Value="Stretch" />
             <Setter Property="VerticalContentAlignment" Value="Stretch" />
             <Setter Property="RenderTransform" Value="none" />
-            <Setter Property="Transitions">
-              <Transitions>
-                <TransformOperationsTransition Property="RenderTransform" Duration="{DynamicResource MotionDurationFast}" Easing="{StaticResource MotionEaseMove}" />
-              </Transitions>
-            </Setter>
           </Style>
-          <Style Selector="Button.LauncherTile:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource LauncherTileHoverBrush}" />
-          </Style>
-          <Style Selector="Button.LauncherTile:pressed">
-            <Setter Property="RenderTransform" Value="scale(0.95)" />
-          </Style>
+
           <Style Selector="Button.LauncherTile:pressed /template/ ContentPresenter#PART_ContentPresenter">
             <Setter Property="Background" Value="{DynamicResource StatePressedBrush}" />
           </Style>
@@ -177,9 +155,7 @@
             <Setter Property="BorderThickness" Value="{DynamicResource BorderThicknessNone}" />
             <Setter Property="CornerRadius" Value="{DynamicResource RadiusPill}" />
           </Style>
-          <Style Selector="Button.LauncherPageDotButton:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource StateHoverBrush}" />
-          </Style>
+
         </Grid.Styles>
 
         <Grid x:Name="LauncherStage" RowDefinitions="Auto,*,Auto" RenderTransformOrigin="50%,50%">
@@ -301,12 +277,7 @@
                     <Setter Property="BorderThickness" Value="0" />
                     <Setter Property="CornerRadius" Value="{DynamicResource RoundedSM}" />
                   </Style>
-                  <Style Selector="Button.SearchResultLabel:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-                    <Setter Property="Background" Value="Transparent" />
-                  </Style>
-                  <Style Selector="Button.SearchResultAction:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-                    <Setter Property="Background" Value="{DynamicResource LauncherResultHoverBrush}" />
-                  </Style>
+
                   <Style Selector="ComboBox.LauncherSettingSelector">
                     <Setter Property="MinWidth" Value="{DynamicResource LauncherSettingMinWidth}" />
                     <Setter Property="MaxWidth" Value="{DynamicResource LauncherSettingMaxWidth}" />

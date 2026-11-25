@@ -17,7 +17,7 @@ class DecorationShadow;
 
 struct DaisyFrameMetrics
 {
-    qreal thickness = 2.0;
+    qreal thickness = 1.0;
     qreal outerStroke = 1.0;
     qreal clientCornerClipGuard = 1.0;
     qreal resizeOnlyBorder = 6.0;

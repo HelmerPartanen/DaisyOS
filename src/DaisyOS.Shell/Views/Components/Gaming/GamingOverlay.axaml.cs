@@ -45,7 +45,7 @@ public partial class GamingOverlay : UserControl
         var generation = _generation;
         try
         {
-            var status = await Task.Run(() => _metrics.GetStatusAsync());
+            var statusTask = Task.Run(() => _metrics.GetStatusAsync());
             var telemetry = await Task.Run(() =>
             {
                 (double? Fps, double? Gpu) sample;
@@ -55,10 +55,13 @@ public partial class GamingOverlay : UserControl
                 return (sample.Fps, sample.Gpu ?? _nvidia.ReadUsage());
             });
             if (!IsVisible || generation != _generation) return;
-            Set("CPU", status.CpuUsagePercent is { } cpu ? $"{cpu:0}%" : "—");
-            Set("MEM", status.MemoryUsedBytes is { } memory ? $"{memory / 1073741824d:0.0} GiB" : "—");
             Set("GPU", telemetry.Item2 is { } gpu ? $"{gpu:0}%" : "—");
             Set("FPS", telemetry.Item1 is { } fps ? $"{fps:0}" : "—");
+
+            var status = await statusTask;
+            if (!IsVisible || generation != _generation) return;
+            Set("CPU", status.CpuUsagePercent is { } cpu ? $"{cpu:0}%" : "—");
+            Set("MEM", status.MemoryUsedBytes is { } memory ? $"{memory / 1073741824d:0.0} GiB" : "—");
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
         finally { _sampling = false; }
@@ -83,18 +86,26 @@ public partial class GamingOverlay : UserControl
             Environment.GetFolderPath(Environment.SpecialFolder.UserProfile));
         if (!string.IsNullOrWhiteSpace(directory) && Directory.Exists(directory))
         {
-            var file = new DirectoryInfo(directory).EnumerateFiles("*.csv")
-                .Where(file => !file.Name.EndsWith("_summary.csv", StringComparison.OrdinalIgnoreCase) &&
-                    DateTime.UtcNow - file.LastWriteTimeUtc < TimeSpan.FromSeconds(5))
-                .OrderByDescending(file => file.LastWriteTimeUtc).FirstOrDefault();
-            if (file is not null)
-            {
-                var logged = ReadMangoHudLog(file.FullName);
-                fps = logged.Fps;
-                gpu = logged.Gpu ?? gpu;
-            }
+            var logged = ReadMangoHudLogs(directory, DateTime.UtcNow);
+            fps = logged.Fps;
+            gpu = logged.Gpu ?? gpu;
         }
         return (fps, gpu);
+    }
+
+    internal static (double? Fps, double? Gpu) ReadMangoHudLogs(string directory, DateTime utcNow)
+    {
+        double? gpu = null;
+        foreach (var file in new DirectoryInfo(directory).EnumerateFiles("*.csv")
+            .Where(file => !file.Name.EndsWith("_summary.csv", StringComparison.OrdinalIgnoreCase) &&
+                utcNow - file.LastWriteTimeUtc < TimeSpan.FromSeconds(5))
+            .OrderByDescending(file => file.LastWriteTimeUtc))
+        {
+            var logged = ReadMangoHudLog(file.FullName);
+            gpu = logged.Gpu ?? gpu;
+            if (logged.Fps is { } fps) return (fps, gpu);
+        }
+        return (null, gpu);
     }
 
     internal static string TelemetryDirectory(string? configured, string? runtime, string? cache, string home) =>

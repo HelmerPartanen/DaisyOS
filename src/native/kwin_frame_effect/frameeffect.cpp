@@ -54,11 +54,8 @@ public:
                     {QStringLiteral("originalRadius"), frame.originalRadius.topLeft()},
                     {QStringLiteral("bands"), bands},
                     {QStringLiteral("outerWidth"), frame.outer->outline().thickness()},
-                    {QStringLiteral("innerWidth"), frame.inner->outline().thickness()},
                     {QStringLiteral("outerOpacity"), frame.outer->opacity()},
-                    {QStringLiteral("innerOpacity"), frame.inner->opacity()},
                     {QStringLiteral("outerColorAlpha"), frame.outer->outline().color().alpha()},
-                    {QStringLiteral("innerColorAlpha"), frame.inner->outline().color().alpha()},
                     {QStringLiteral("width"), w->frameGeometry().width()},
                     {QStringLiteral("height"), w->frameGeometry().height()},
                     {QStringLiteral("borderX"), frame.outer->position().x()},
@@ -69,7 +66,7 @@ public:
             }
             return QString::fromUtf8(QJsonDocument(frames).toJson(QJsonDocument::Compact));
         }
-        return QStringLiteral("DaisyFrame 2.2 (native scene outlines; %1 windows)").arg(m_frames.size());
+        return QStringLiteral("DaisyFrame 2.3 (native scene outlines; %1 windows)").arg(m_frames.size());
     }
     bool isActive() const override { return true; }
     int requestedEffectChainPosition() const override { return 99; }
@@ -133,7 +130,6 @@ private:
         KWin::BorderRadius originalRadius;
         KWin::BorderRadius appliedRadius;
         std::unique_ptr<KWin::OutlinedBorderItem> outer;
-        std::unique_ptr<KWin::OutlinedBorderItem> inner;
     };
 
     void release(KWin::EffectWindow *w)
@@ -161,31 +157,21 @@ private:
             // second time to either outline. Window opacity, visibility and
             // animation transforms still apply to the whole WindowItem.
             frame.outer = std::make_unique<KWin::OutlinedBorderItem>(KWin::RectF(), KWin::BorderOutline(), item);
-            frame.inner = std::make_unique<KWin::OutlinedBorderItem>(KWin::RectF(), KWin::BorderOutline(), item);
             frame.outer->setZ(1);
-            frame.inner->setZ(2);
         } else if (window->borderRadius() != frame.appliedRadius) {
             frame.originalRadius = window->borderRadius();
         }
         const bool active = KWin::effects->activeWindow() == w;
         const bool square = window->maximizeMode() != KWin::MaximizeRestore
             || window->quickTileMode() != KWin::QuickTileMode();
-        const qreal radius = square ? 0.0 : number(active ? "Size" : "InactiveCornerRadius", 16, 256);
+        const qreal radius = square ? 0.0 : number(active ? "Size" : "InactiveCornerRadius", 12, 256);
         frame.appliedRadius = KWin::BorderRadius(radius);
         window->setBorderRadius(frame.appliedRadius);
         // Native outlines expand outwards from their inner rect. Inset that
         // rect by the stroke width so the outer edge stays on the window edge.
-        // Optional second strokes sit further inside and share its centre of
-        // curvature. Keep square/tiled windows free of border seams.
+        // Keep square/tiled windows free of border seams.
         const qreal outer = square ? 0.0 : number(active ? "OutlineThickness" : "InactiveOutlineThickness", 1, 16);
-        const qreal inner = square ? 0.0 : number(active ? "SecondOutlineThickness" : "InactiveSecondOutlineThickness", 1, 16);
         const KWin::RectF rect(QPointF(0, 0), w->frameGeometry().size());
-        setOutline(frame.inner.get(), inner,
-            color(active ? "SecondOutlineColor" : "InactiveSecondOutlineColor",
-                active ? "ActiveSecondOutlineAlpha" : "InactiveSecondOutlineAlpha", QColor(255, 255, 255, 26)),
-            KWin::BorderRadius(std::max<qreal>(0.0, radius - outer - inner)));
-        frame.inner->setInnerRect(rect.adjusted(outer + inner, outer + inner, -outer - inner, -outer - inner));
-        frame.inner->setVisible(inner > 0);
         setOutline(frame.outer.get(), outer,
             color(active ? "OutlineColor" : "InactiveOutlineColor",
                 active ? "ActiveOutlineAlpha" : "InactiveOutlineAlpha", QColor(0, 0, 0, 153)),

@@ -9,7 +9,7 @@
     <Style Selector="Border.WidgetLibraryHighlight">
       <Setter Property="Background" Value="{DynamicResource ShellFrameInnerHighlightBrush}" />
       <Setter Property="CornerRadius" Value="{DynamicResource RoundedXLInset}" />
-      <Setter Property="Padding" Value="1" />
+      <Setter Property="Padding" Value="0" />
     </Style>
     <Style Selector="Border.WidgetLibraryCard">
       <Setter Property="Background" Value="{DynamicResource SurfaceModalGlassBrush}" />
@@ -33,9 +33,7 @@
     <Style Selector="Button.CategoryButton TextBlock">
       <Setter Property="Foreground" Value="{DynamicResource ContentPrimaryBrush}" />
     </Style>
-    <Style Selector="Button.CategoryButton:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="{DynamicResource StateHoverBrush}" />
-    </Style>
+
     <Style Selector="Button.CategoryButton.Active /template/ ContentPresenter#PART_ContentPresenter">
       <Setter Property="Background" Value="{DynamicResource StateHoverBrush}" />
     </Style>

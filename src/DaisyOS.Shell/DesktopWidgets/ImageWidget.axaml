@@ -39,16 +39,8 @@
         <Transitions>
           <BrushTransition Property="Background" Duration="{DynamicResource MotionDurationBase}" />
           <BrushTransition Property="BorderBrush" Duration="{DynamicResource MotionDurationBase}" />
-          <TransformOperationsTransition Property="RenderTransform" Duration="{DynamicResource MotionDurationFast}"  Easing="{StaticResource MotionEaseMove}"/>
         </Transitions>
       </Setter>
-    </Style>
-    <Style Selector="Button.ImageWidgetBtn:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="{DynamicResource BlackAlpha60Brush}" />
-      <Setter Property="BorderBrush" Value="{DynamicResource WhiteAlpha53Brush}" />
-    </Style>
-    <Style Selector="Button.ImageWidgetBtn:pressed">
-      <Setter Property="RenderTransform" Value="scale(0.94)" />
     </Style>
 
     <!-- Nav Circle Button Style -->
@@ -66,17 +58,10 @@
       <Setter Property="Transitions">
         <Transitions>
           <BrushTransition Property="Background" Duration="{DynamicResource MotionDurationFast}" />
-          <TransformOperationsTransition Property="RenderTransform" Duration="{DynamicResource MotionDurationFast}"  Easing="{StaticResource MotionEaseMove}"/>
         </Transitions>
       </Setter>
     </Style>
-    <Style Selector="Button.ImageWidgetNavBtn:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="{DynamicResource BlackAlpha60Brush}" />
-      <Setter Property="BorderBrush" Value="{DynamicResource WhiteAlpha40Brush}" />
-    </Style>
-    <Style Selector="Button.ImageWidgetNavBtn:pressed">
-      <Setter Property="RenderTransform" Value="scale(0.92)" />
-    </Style>
+
   </UserControl.Styles>
 
   <controls:WidgetContainer x:Name="Container"

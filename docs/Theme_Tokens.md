@@ -8,7 +8,7 @@
 |---|---|---|
 | Surfaces | `SurfaceCanvas`, `SurfaceBase`, `SurfaceRaised`, `SurfaceCard`, `SurfaceOverlay`, `SurfaceSunken`, `SurfaceInput`, `SurfaceGlassSolid` | Opaque depth roles plus solid glass for floating tool surfaces; feature views never invent a fill. |
 | Content | `ContentPrimary`, `ContentSecondary`, `ContentTertiary`, `ContentDisabled`, `ContentOnAction` | Text and icons choose importance and context rather than literal neutral colors. |
-| Borders | `StrokeSubtle`, `StrokeDefault`, `StrokeStrong`, `ShellFrameOuterEdge`, `ShellFrameInnerHighlight` | Three ordinary stroke strengths plus two glass-frame roles cover separators, controls, and shell materials. |
+| Borders | `StrokeSubtle`, `StrokeDefault`, `StrokeStrong`, `ShellFrameOuterEdge`, `ShellFrameInnerHighlight` | Shell frames use one StrokeDefault border with light/dark values. ShellFrameOuterEdge aliases it; ShellFrameInnerHighlight is transparent for legacy wrappers. |
 | Actions | `ActionPrimary`, `ActionPrimaryHover`, `ActionPrimaryPressed`, `ActionPrimarySubtle`, `ActionSecondary`, `ActionSecondaryHover`, `ActionSecondaryPressed` | Every action state derives from one semantic hierarchy; `ActionPrimarySubtle` is the translucent accent used by selected/active surfaces. |
 | Feedback | `StatusSuccess`, `StatusWarning`, `StatusDanger`, `StatusInfo` and matching `Container` brushes | Foreground/container pairs communicate meaning and meet WCAG AA for normal text in both themes. |
 | Interaction | `StateHover`, `StatePressed`, `StateSelected`, `FocusRing`, `OverlayScrim` | Interaction feedback remains consistent regardless of component type. |

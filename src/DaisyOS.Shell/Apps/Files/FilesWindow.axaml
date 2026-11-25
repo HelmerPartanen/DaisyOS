@@ -37,9 +37,7 @@
       <Setter Property="VerticalContentAlignment" Value="Center" />
       <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
-    <Style Selector="Button.FilesBreadcrumb:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="{DynamicResource StateHoverBrush}" />
-    </Style>
+
     <Style Selector="Button.FilesBreadcrumb.Current /template/ ContentPresenter#PART_ContentPresenter">
       <Setter Property="Background" Value="{DynamicResource SurfaceRaisedSubtleBrush}" />
     </Style>
@@ -77,9 +75,7 @@
     <Style Selector="Button.PinnedLocationBody /template/ ContentPresenter#PART_ContentPresenter">
       <Setter Property="Background" Value="Transparent" />
     </Style>
-    <Style Selector="Button.PinnedLocationBody:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="Transparent" />
-    </Style>
+
     <Style Selector="Button.PinnedLocationBody:pressed /template/ ContentPresenter#PART_ContentPresenter">
       <Setter Property="Background" Value="{DynamicResource StatePressedBrush}" />
     </Style>
@@ -118,19 +114,15 @@
         </Transitions>
       </Setter>
     </Style>
-    <Style Selector="Button.CaptionButton:not(.CaptionClose):pointerover /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="{DynamicResource StateHoverBrush}" />
-    </Style>
+
     <Style Selector="Button.CaptionButton:not(.CaptionClose):pressed /template/ ContentPresenter#PART_ContentPresenter">
       <Setter Property="Background" Value="{DynamicResource StatePressedBrush}" />
     </Style>
-    <Style Selector="Button.CaptionClose:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="{DynamicResource ActionDangerHoverBrush}" />
-    </Style>
+
     <Style Selector="Button.CaptionClose:pressed /template/ ContentPresenter#PART_ContentPresenter">
       <Setter Property="Background" Value="{DynamicResource ActionDangerPressedBrush}" />
     </Style>
-    <Style Selector="Button.CaptionClose:pointerover, Button.CaptionClose:pressed">
+    <Style Selector="Button.CaptionClose:pressed">
       <Setter Property="Foreground" Value="{DynamicResource CaptionCloseGlyphBrush}" />
     </Style>
     <Style Selector="controls|WindowCaptionGlyph.CaptionIcon">
@@ -368,7 +360,7 @@
                              Foreground="{DynamicResource ContentSecondaryBrush}"
                              VerticalAlignment="Center"
                              Margin="2,0,0,0"/>
-                             
+
                   <ItemsControl x:Name="BreadcrumbItems" Grid.Column="1"
                                 ItemsSource="{Binding ActiveTab.VisibleBreadcrumbs}"
                                 IsVisible="{Binding !#PathBox.IsVisible}"
@@ -399,7 +391,7 @@
                     </DataTemplate>
                     </ItemsControl.ItemTemplate>
                   </ItemsControl>
-                  
+
                   <!-- Fallback raw path input -->
                   <TextBox x:Name="PathBox"
                            Grid.Column="1"

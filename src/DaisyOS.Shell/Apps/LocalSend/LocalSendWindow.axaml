@@ -69,9 +69,7 @@
       <Setter Property="Background" Value="Transparent" />
       <Setter Property="Foreground" Value="{DynamicResource ContentPrimaryBrush}" />
     </Style>
-    <Style Selector="Button.CancelButton:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="{DynamicResource StateHoverBrush}" />
-    </Style>
+
     <Style Selector="Button.SendButton">
       <Setter Property="Background" Value="{DynamicResource ActionPrimaryBrush}" />
       <Setter Property="Foreground" Value="{DynamicResource ContentOnActionBrush}" />
@@ -84,9 +82,7 @@
     <Style Selector="Button.SendButton controls|DaisyIcon">
       <Setter Property="Foreground" Value="{DynamicResource ContentOnActionBrush}" />
     </Style>
-    <Style Selector="Button.SendButton:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="{DynamicResource ActionPrimaryHoverBrush}" />
-    </Style>
+
     <Style Selector="Button.SendButton:pressed /template/ ContentPresenter#PART_ContentPresenter">
       <Setter Property="Background" Value="{DynamicResource ActionPrimaryPressedBrush}" />
     </Style>

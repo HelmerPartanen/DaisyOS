@@ -50,18 +50,16 @@
     <Color x:Key="StrokeDefaultColor">#26000000</Color>
     <Color x:Key="StrokeStrongColor">#FFA4A4AB</Color>
 
-
            <Color x:Key="RedSwatch">#FF383C</Color>
            <Color x:Key="OrangeSwatch">#FFFF9500</Color>
-
 
     <!--
         Large shell surfaces use two distinct perimeter roles.
         Ordinary borders and dividers keep Stroke*.
     -->
-      <Color x:Key="ShellFrameOuterEdgeColor">#66000000</Color>
-      <Color x:Key="ShellFrameInnerHighlightColor">#99FFFFFF</Color>
-    <SolidColorBrush x:Key="ShellSurfaceInnerBorderBrush" Color="{StaticResource ShellFrameInnerHighlightColor}" />
+      <Color x:Key="ShellFrameOuterEdgeColor">#26000000</Color>
+      <Color x:Key="ShellFrameInnerHighlightColor">#00000000</Color>
+    <SolidColorBrush x:Key="ShellSurfaceInnerBorderBrush" Color="{StaticResource StrokeDefaultColor}" />
 
     <!-- Interaction states -->
 <Color x:Key="DesktopHoverColor">#33FFFFFF</Color>
@@ -158,7 +156,6 @@
       <SolidColorBrush x:Key="LauncherSearchSurfaceBrush" Color="#EBFFFFFF" />
       <SolidColorBrush x:Key="LauncherSearchBorderBrush" Color="#24000000" />
 
-
       <SolidColorBrush x:Key="LauncherResultHoverBrush" Color="#08000000" />
       <SolidColorBrush x:Key="LauncherResultSelectedBrush" Color="#10000000" />
       <SolidColorBrush x:Key="LauncherTileHoverBrush" Color="#12000000" />
@@ -188,8 +185,8 @@
       <SolidColorBrush x:Key="StrokeSubtleBrush" Color="{StaticResource StrokeSubtleColor}" />
       <SolidColorBrush x:Key="StrokeDefaultBrush" Color="{StaticResource StrokeDefaultColor}" />
       <SolidColorBrush x:Key="StrokeStrongBrush" Color="{StaticResource StrokeStrongColor}" />
-      <SolidColorBrush x:Key="ShellFrameOuterEdgeBrush" Color="{StaticResource ShellFrameOuterEdgeColor}" />
-      <SolidColorBrush x:Key="ShellFrameInnerHighlightBrush" Color="{StaticResource ShellFrameInnerHighlightColor}" />
+      <SolidColorBrush x:Key="ShellFrameOuterEdgeBrush" Color="{StaticResource StrokeDefaultColor}" />
+      <SolidColorBrush x:Key="ShellFrameInnerHighlightBrush" Color="Transparent" />
       <!-- Ghost controls and quiet raised surfaces intentionally share one
            interaction layer. Desktop items use DesktopHoverBrush instead. -->
       <SolidColorBrush x:Key="StateHoverBrush" Color="{StaticResource SurfaceRaisedSubtleColor}" />
@@ -278,8 +275,6 @@
       <Bitmap x:Key="AppIconTrashItem">avares://DaisyOS.Shell/Assets/AppIcons/Trash_Item_Light.png</Bitmap>
     </ResourceDictionary>
 
-
-
     <ResourceDictionary x:Key="Dark">
       <Color x:Key="SurfaceCanvasColor">#FF171717</Color>
       <Color x:Key="SurfaceBaseColor">#66000000</Color>
@@ -313,11 +308,9 @@
         <!-- Branding options -->
     <Color x:Key="FaviconColor">#FFF2F2F2</Color>
 
-
-
-      <Color x:Key="ShellFrameOuterEdgeColor">#99000000</Color>
-      <Color x:Key="ShellFrameInnerHighlightColor">#1AFFFFFF</Color>
-      <SolidColorBrush x:Key="ShellSurfaceInnerBorderBrush" Color="{StaticResource ShellFrameInnerHighlightColor}" />
+      <Color x:Key="ShellFrameOuterEdgeColor">#26FFFFFF</Color>
+      <Color x:Key="ShellFrameInnerHighlightColor">#00000000</Color>
+      <SolidColorBrush x:Key="ShellSurfaceInnerBorderBrush" Color="{StaticResource StrokeDefaultColor}" />
       <Color x:Key="DesktopHoverColor">#33FFFFFF</Color>
       <Color x:Key="StatePressedColor">#24FFFFFF</Color>
       <Color x:Key="StateSelectedColor">#1FFFFFFF</Color>
@@ -379,7 +372,6 @@
       <SolidColorBrush x:Key="LauncherSearchSurfaceBrush" Color="#D41F2127" />
       <SolidColorBrush x:Key="LauncherSearchBorderBrush" Color="#2EFFFFFF" />
 
-
       <SolidColorBrush x:Key="LauncherResultHoverBrush" Color="#0AFFFFFF" />
       <SolidColorBrush x:Key="LauncherResultSelectedBrush" Color="#14FFFFFF" />
       <SolidColorBrush x:Key="LauncherTileHoverBrush" Color="#16FFFFFF" />
@@ -409,8 +401,8 @@
       <SolidColorBrush x:Key="StrokeSubtleBrush" Color="{StaticResource StrokeSubtleColor}" />
       <SolidColorBrush x:Key="StrokeDefaultBrush" Color="{StaticResource StrokeDefaultColor}" />
       <SolidColorBrush x:Key="StrokeStrongBrush" Color="{StaticResource StrokeStrongColor}" />
-      <SolidColorBrush x:Key="ShellFrameOuterEdgeBrush" Color="{StaticResource ShellFrameOuterEdgeColor}" />
-      <SolidColorBrush x:Key="ShellFrameInnerHighlightBrush" Color="{StaticResource ShellFrameInnerHighlightColor}" />
+      <SolidColorBrush x:Key="ShellFrameOuterEdgeBrush" Color="{StaticResource StrokeDefaultColor}" />
+      <SolidColorBrush x:Key="ShellFrameInnerHighlightBrush" Color="Transparent" />
       <SolidColorBrush x:Key="StateHoverBrush" Color="{StaticResource SurfaceRaisedSubtleColor}" />
       <SolidColorBrush x:Key="DesktopHoverBrush" Color="{StaticResource DesktopHoverColor}" />
       <SolidColorBrush x:Key="StatePressedBrush" Color="{StaticResource StatePressedColor}" />
@@ -497,8 +489,6 @@
       <Bitmap x:Key="AppIconTrashItem">avares://DaisyOS.Shell/Assets/AppIcons/Trash_Item_Dark.png</Bitmap>
     </ResourceDictionary>
 
-
-
   </ResourceDictionary.ThemeDictionaries>
 
   <SolidColorBrush x:Key="ActionPrimaryInsetBorderBrush" Color="#FFFFFF" Opacity="0.08" />
@@ -526,23 +516,23 @@
 <CornerRadius x:Key="RoundedMD">12</CornerRadius>
 <CornerRadius x:Key="RoundedLG">14</CornerRadius>
 <Thickness x:Key="ShellFrameBorderThickness">1</Thickness>
-<Thickness x:Key="ShellFrameSurfaceInset">1</Thickness>
+<Thickness x:Key="ShellFrameSurfaceInset">0</Thickness>
 <CornerRadius x:Key="RoundedXL">18</CornerRadius>
 
 <CornerRadius x:Key="RoundedXXL">32</CornerRadius>
 <CornerRadius x:Key="RoundedXXLInset">31</CornerRadius>
-<CornerRadius x:Key="RoundedXXLDoubleInset">30</CornerRadius>
+<CornerRadius x:Key="RoundedXXLDoubleInset">31</CornerRadius>
 
 <CornerRadius x:Key="RoundedXLInset">17</CornerRadius>
-<CornerRadius x:Key="RoundedXLDoubleInset">16</CornerRadius>
+<CornerRadius x:Key="RoundedXLDoubleInset">17</CornerRadius>
 
 <!-- One geometry contract for normal application windows and modal pickers.
      KWin consumes the matching scalar through WindowDecorationThemeService. -->
-<CornerRadius x:Key="AppWindowCornerRadius">16</CornerRadius>
-<CornerRadius x:Key="AppWindowTopCornerRadius">16,16,0,0</CornerRadius>
-<CornerRadius x:Key="AppWindowCornerRadiusInset">15</CornerRadius>
-<CornerRadius x:Key="AppWindowContentCornerRadius">14</CornerRadius>
-<x:Double x:Key="AppWindowCornerRadiusValue">16</x:Double>
+<CornerRadius x:Key="AppWindowCornerRadius">12</CornerRadius>
+<CornerRadius x:Key="AppWindowTopCornerRadius">12,12,0,0</CornerRadius>
+<CornerRadius x:Key="AppWindowCornerRadiusInset">11</CornerRadius>
+<CornerRadius x:Key="AppWindowContentCornerRadius">10</CornerRadius>
+<x:Double x:Key="AppWindowCornerRadiusValue">12</x:Double>
 
 <CornerRadius x:Key="RoundedMDLeft">12,0,0,12</CornerRadius>
 <CornerRadius x:Key="RoundedMDRight">0,12,12,0</CornerRadius>

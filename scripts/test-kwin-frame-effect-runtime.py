@@ -42,7 +42,7 @@ def check_frames(count=2, square=False, resized=False):
         try:
             assert len(frames) == count, frames
             for frame in frames:
-                assert frame['bands'] == 2, frame
+                assert frame['bands'] == 1, frame
                 assert abs(frame['borderX']) < 0.001 and abs(frame['borderY']) < 0.001, frame
                 assert abs(frame['borderWidth'] - frame['width']) < 0.001, frame
                 assert abs(frame['borderHeight'] - frame['height']) < 0.001, frame
@@ -51,14 +51,12 @@ def check_frames(count=2, square=False, resized=False):
                 assert frame['originalRadius'] == original_radii[caption], frame
                 is_csd = caption == 'Daisy Frame CSD'
                 expected_square = square and is_csd
-                assert frame['radius'] == (0 if expected_square else 16), frame
+                assert frame['radius'] == (0 if expected_square else 12), frame
                 assert frame['outerWidth'] == (0 if expected_square else 1), frame
-                assert frame['innerWidth'] == (0 if expected_square else 1), frame
                 # Border shader colors must be opaque; scene opacity provides
                 # premultiplication so translucent RGB never becomes a bright edge.
                 assert abs(frame['outerOpacity'] - 38 / 255) < .001, frame
-                assert abs(frame['innerOpacity'] - 76 / 255) < .001, frame
-                assert frame['outerColorAlpha'] == frame['innerColorAlpha'] == 255, frame
+                assert frame['outerColorAlpha'] == 255, frame
                 if resized and is_csd and not square:
                     assert frame['width'] == 600 and frame['height'] == 400, frame
             return

@@ -34,14 +34,6 @@
       <!-- 16 px taskbar radius minus its 2 px border and 4 px inset. -->
       <Setter Property="CornerRadius" Value="{DynamicResource RoundedMD}"/>
       <Setter Property="RenderTransform" Value="none"/>
-      <Setter Property="Transitions">
-        <Transitions>
-          <TransformOperationsTransition Property="RenderTransform" Duration="{DynamicResource MotionDurationFast}" Easing="{StaticResource MotionEaseMove}"/>
-        </Transitions>
-      </Setter>
-    </Style>
-    <Style Selector="Button.TaskbarApp:not(.TaskbarAppIcon):pressed">
-      <Setter Property="RenderTransform" Value="scale(0.92)"/>
     </Style>
     <Style Selector="Button.TaskbarApp.LauncherActive /template/ ContentPresenter#PART_ContentPresenter">
       <Setter Property="Background" Value="{DynamicResource StateHoverBrush}"/>
@@ -118,12 +110,8 @@
       <Setter Property="Transitions">
         <Transitions>
           <DoubleTransition Property="Canvas.Left" Duration="{DynamicResource MotionDurationSlow}" Easing="{StaticResource MotionEaseMove}"/>
-          <TransformOperationsTransition Property="RenderTransform" Duration="{DynamicResource MotionDurationFast}" Easing="{StaticResource MotionEaseMove}"/>
         </Transitions>
       </Setter>
-    </Style>
-    <Style Selector="Button.TaskbarAppIcon:pressed">
-      <Setter Property="RenderTransform" Value="scale(0.92)"/>
     </Style>
     <Style Selector="Button.TaskbarAppIcon.dragging /template/ ContentPresenter#PART_ContentPresenter">
       <Setter Property="Background" Value="{DynamicResource StatePressedBrush}"/>
@@ -152,9 +140,9 @@
       <controls:ShellFrameBorder x:Name="TaskbarInnerFrame"
               Background="Transparent"
               BackgroundSizing="InnerBorderEdge"
-              BorderThickness="{DynamicResource ShellFrameBorderThickness}"
+              BorderThickness="0"
               CornerRadius="{DynamicResource RoundedXLInset}">
-        <!-- The two frame pixels leave the original 4px content inset and 40px controls intact. -->
+        <!-- The single frame surrounds the 4px content inset and 40px controls. -->
         <Border x:Name="TaskbarFill"
                 Padding="4"
                 CornerRadius="{DynamicResource RoundedXLDoubleInset}"
@@ -264,7 +252,6 @@
                               IsHitTestVisible="True">
       <StackPanel x:Name="TaskbarContextMenuItems" />
     </controls:CartoucheBorder>
-
 
   </Grid>
 </UserControl>

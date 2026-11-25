@@ -18,7 +18,7 @@ public class CaptionCloseHoverTests
     [AvaloniaTheory]
     [InlineData(false)]
     [InlineData(true)]
-    public async Task CloseHoverUsesDangerColorImmediatelyAndAfterPointerReentry(bool dark)
+    public async Task CloseHoverPreservesNormalAppearanceAfterPointerReentry(bool dark)
     {
         var folder = Path.Combine(Path.GetTempPath(), "daisy-caption-hover-" + Guid.NewGuid());
         Directory.CreateDirectory(folder);
@@ -34,7 +34,8 @@ public class CaptionCloseHoverTests
                     Dispatcher.UIThread.RunJobs();
                     var close = window.GetVisualDescendants().OfType<Button>().Single(b => b.Classes.Contains("CaptionClose"));
                     var presenter = close.GetVisualDescendants().OfType<ContentPresenter>().Single(p => p.Name == "PART_ContentPresenter");
-                    Assert.True(close.TryFindResource("ActionDangerHoverBrush", close.ActualThemeVariant, out var expected));
+                    var expected = ((ISolidColorBrush)presenter.Background!).Color;
+                    var expectedGlyph = ((ISolidColorBrush)close.Foreground!).Color;
                     var point = close.TranslatePoint(new Point(close.Bounds.Width / 2, close.Bounds.Height / 2), window)!.Value;
                     for (var entry = 0; entry < 3; entry++)
                     {
@@ -45,11 +46,12 @@ public class CaptionCloseHoverTests
                         Assert.True(close.IsPointerOver);
                         var glyphBrush = close.GetVisualDescendants().OfType<DaisyOS.Shell.Controls.WindowCaptionGlyph>().SingleOrDefault()?.Foreground
                             ?? close.GetVisualDescendants().OfType<DaisyOS.Shell.Controls.DaisyIcon>().Single().Foreground;
-                        Assert.True(((ISolidColorBrush)glyphBrush!).Color == Colors.White, $"{window.GetType().Name}: close glyph should be white, got {glyphBrush}");
-                        Assert.Equal(((ISolidColorBrush)expected!).Color, ((ISolidColorBrush)presenter.Background!).Color);
+                        Assert.Equal(expectedGlyph, ((ISolidColorBrush)glyphBrush!).Color);
+                        Assert.True(close.RenderTransform is null || close.RenderTransform.Value == Matrix.Identity);
+                        Assert.Equal(expected, ((ISolidColorBrush)presenter.Background!).Color);
                         await Task.Delay(20);
                         AvaloniaHeadlessPlatform.ForceRenderTimerTick();
-                        Assert.Equal(((ISolidColorBrush)expected!).Color, ((ISolidColorBrush)presenter.Background!).Color);
+                        Assert.Equal(expected, ((ISolidColorBrush)presenter.Background!).Color);
                     }
                 }
                 finally { window.Close(); }

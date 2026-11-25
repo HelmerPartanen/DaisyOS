@@ -13,7 +13,7 @@
    <Setter Property="CornerRadius" Value="{DynamicResource RoundedMD}" />
    <Setter Property="HorizontalContentAlignment" Value="Stretch" /><Setter Property="VerticalContentAlignment" Value="Stretch" />
   </Style>
-  <Style Selector="Button.PhotoTile:pointerover /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{DynamicResource StateHoverBrush}" /></Style>
+
   <Style Selector="Border.PhotoGroup"><Setter Property="Padding" Value="0,12" /><Setter Property="BorderBrush" Value="{DynamicResource StrokeSubtleBrush}" /><Setter Property="BorderThickness" Value="0,0,0,1" /></Style>
   <Style Selector="TextBlock.PhotoSection"><Setter Property="FontWeight" Value="SemiBold" /><Setter Property="FontSize" Value="{DynamicResource TypeSizeBody}" /></Style>
  </Window.Styles>

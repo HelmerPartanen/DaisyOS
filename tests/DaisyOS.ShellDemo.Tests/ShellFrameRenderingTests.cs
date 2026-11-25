@@ -10,7 +10,7 @@ namespace DaisyOS.ShellDemo.Tests;
 public class ShellFrameRenderingTests
 {
     [AvaloniaFact]
-    public void DoubleBordersRenderAtIntegerAndFractionalScales()
+    public void SingleBordersRenderAtIntegerAndFractionalScales()
     {
         var output = Environment.GetEnvironmentVariable("DAISYOS_UX_ARTIFACTS");
         foreach (var scale in new[] { 1d, 1.25, 1.5, 2 })
@@ -22,19 +22,10 @@ public class ShellFrameRenderingTests
             {
                 var frame = new Border
                 {
-                    Margin = new Thickness(8), Padding = new Thickness(1), CornerRadius = new CornerRadius(32),
-                    Background = new SolidColorBrush(Color.Parse("#99000000")),
-                    Child = new Border
-                    {
-                        BorderBrush = new SolidColorBrush(Color.Parse("#80ffffff")), BorderThickness = new Thickness(1),
-                        CornerRadius = new CornerRadius(31),
-                        BackgroundSizing = column == 0 ? BackgroundSizing.CenterBorder : BackgroundSizing.InnerBorderEdge,
-                        Child = new Border
-                        {
-                            CornerRadius = new CornerRadius(30),
-                            Background = new SolidColorBrush(Color.Parse(light ? "#99f2f2f2" : "#99000000"))
-                        }
-                    }
+                    Margin = new Thickness(8), CornerRadius = new CornerRadius(12),
+                    BorderThickness = new Thickness(1),
+                    BorderBrush = new SolidColorBrush(Color.Parse(light ? "#26000000" : "#26ffffff")),
+                    Background = new SolidColorBrush(Color.Parse(light ? "#fff2f2f2" : "#ff121214"))
                 };
                 if (column == 1) frame = Supersample(frame);
                 Grid.SetColumn(frame, column);

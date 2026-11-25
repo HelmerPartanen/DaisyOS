@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Preserve native Steam/Lutris desktop entries while adding DaisyOS telemetry."""
+"""Preserve game and game-store desktop entries while adding DaisyOS telemetry."""
 import argparse
 import os
 from pathlib import Path
@@ -50,12 +50,22 @@ def main():
     args.applications_dir.mkdir(parents=True, exist_ok=True)
     roots = [args.applications_dir] + [Path(root) / 'applications' for root in
              os.environ.get('XDG_DATA_DIRS', '/usr/local/share:/usr/share').split(':') if root]
-    for name in ('steam.desktop', 'net.lutris.Lutris.desktop', 'lutris.desktop'):
-        source = next((root / name for root in roots if (root / name).is_file()), None)
-        if source is None:
+    # Respect desktop-entry precedence, including user-installed game AppImages.
+    # Store-only matching missed Epic and other launchers with Categories=Game.
+    sources = {}
+    for root in roots:
+        if root.is_dir():
+            for source in sorted(root.glob('*.desktop')):
+                sources.setdefault(source.name, source)
+    known_stores = {'steam.desktop', 'net.lutris.Lutris.desktop', 'lutris.desktop'}
+    for name, source in sources.items():
+        text = source.read_text()
+        main = text.split('[Desktop Entry]', 1)[-1].split('\n[', 1)[0]
+        categories = next((line[11:].split(';') for line in main.splitlines()
+                           if line.startswith('Categories=')), [])
+        if name not in known_stores and 'Game' not in categories:
             continue
         target = args.applications_dir / name
-        text = source.read_text()
         updated = instrument(text, args.bin_dir / 'daisyos-game-launcher')
         if target.exists() and text == updated:
             continue

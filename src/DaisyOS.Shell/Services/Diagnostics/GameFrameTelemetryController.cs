@@ -40,8 +40,6 @@ internal sealed class GameFrameTelemetryController(string socketTable = "/proc/n
         try
         {
             await socket.ConnectAsync(new UnixDomainSocketEndPoint("\0" + _prefix + pid), deadline.Token).ConfigureAwait(false);
-            var greeting = new byte[4096];
-            if (await socket.ReceiveAsync(greeting, SocketFlags.None, deadline.Token).ConfigureAwait(false) == 0) return false;
             var request = Encoding.ASCII.GetBytes(enabled ? ":logging=1;" : ":logging=0;");
             var sent = 0;
             while (sent < request.Length)
@@ -50,7 +48,8 @@ internal sealed class GameFrameTelemetryController(string socketTable = "/proc/n
                 if (count == 0) return false;
                 sent += count;
             }
-            // Give the render thread time to consume the request before disconnecting.
+            // MangoHud accepts and greets clients from the render thread. Queue the
+            // command first so a suspended renderer can consume it when it resumes.
             await Task.Delay(50, deadline.Token).ConfigureAwait(false);
             return true;
         }

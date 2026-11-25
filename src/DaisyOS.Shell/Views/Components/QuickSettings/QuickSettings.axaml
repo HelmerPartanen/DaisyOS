@@ -12,9 +12,7 @@
       <Setter Property="HorizontalContentAlignment" Value="Stretch" />
       <Setter Property="VerticalContentAlignment" Value="Center" />
     </Style>
-    <Style Selector="Button.ContinuityControl:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="{DynamicResource ActionSecondaryHoverBrush}" />
-    </Style>
+
     <Style Selector="Button.ContinuityControl:pressed /template/ ContentPresenter#PART_ContentPresenter">
       <Setter Property="Background" Value="{DynamicResource ActionSecondaryPressedBrush}" />
     </Style>
@@ -41,14 +39,9 @@
   <Setter Property="CornerRadius" Value="{DynamicResource RoundedMD}"/>
 </Style>
 
-<Style Selector="Button.OutputDevicesButton:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-  <Setter Property="Background" Value="{DynamicResource ActionSecondaryHoverBrush}"/>
-</Style>
-
 <Style Selector="Button.OutputDevicesButton:pressed /template/ ContentPresenter#PART_ContentPresenter">
   <Setter Property="Background" Value="{DynamicResource ActionSecondaryPressedBrush}"/>
 </Style>
-
 
 <!-- ========================================================= -->
 <!-- SUBPAGE LIST ITEMS (Audio, Wi-Fi, Bluetooth)              -->
@@ -67,10 +60,6 @@
   <Setter Property="Background" Value="{DynamicResource SurfaceRaisedSubtleBrush}"/>
 </Style>
 
-<Style Selector="Button.AudioOutputItem:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.OutputDeviceItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-  <Setter Property="Background" Value="{DynamicResource StateHoverBrush}"/>
-</Style>
-
 <Style Selector="Button.AudioOutputItem:pressed /template/ ContentPresenter#PART_ContentPresenter, Button.OutputDeviceItem:pressed /template/ ContentPresenter#PART_ContentPresenter">
   <Setter Property="Background" Value="{DynamicResource StatePressedBrush}"/>
 </Style>
@@ -84,7 +73,7 @@
   <controls:ShellFrameBorder
       Background="Transparent"
       BorderBrush="{DynamicResource ShellSurfaceInnerBorderBrush}" BackgroundSizing="InnerBorderEdge"
-      BorderThickness="{DynamicResource ShellFrameBorderThickness}"
+      BorderThickness="0"
       CornerRadius="{DynamicResource RoundedXXLInset}">
 
     <Border
@@ -199,7 +188,6 @@
 
           </Grid>
 
-
           <!-- ================================================= -->
           <!-- VOLUME ROW CARD                                  -->
           <!-- ================================================= -->
@@ -296,7 +284,6 @@
 
         </StackPanel>
 
-
         <!-- ================================================= -->
         <!-- OUTPUT DEVICES PAGE                              -->
         <!-- ================================================= -->
@@ -327,7 +314,6 @@
 
         </Grid>
 
-
         <!-- ================================================= -->
         <!-- WI-FI NETWORKS PAGE                              -->
         <!-- ================================================= -->
@@ -356,7 +342,6 @@
           </ScrollViewer>
 
         </Grid>
-
 
         <!-- ================================================= -->
         <!-- BLUETOOTH DEVICES PAGE                           -->

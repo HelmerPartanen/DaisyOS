@@ -7,9 +7,7 @@
     <Style Selector="Button#OpenButton.Active /template/ ContentPresenter#PART_ContentPresenter">
       <Setter Property="Background" Value="{DynamicResource StateHoverBrush}" />
     </Style>
-    <Style Selector="Button#OpenButton.Active:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="{DynamicResource StatePressedBrush}" />
-    </Style>
+
   </UserControl.Styles>
   <Grid>
     <Button x:Name="OpenButton" Classes="ShellButton IconButton" Height="32" ToolTip.Tip="{DynamicResource Loc_86326F17936B}" AutomationProperties.Name="{DynamicResource Loc_86326F17936B}">

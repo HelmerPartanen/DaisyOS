@@ -19,9 +19,7 @@
           </Border>
         </ControlTemplate>
       </Setter>
-      <Style Selector="^:pointerover /template/ Border#IconSurface">
-        <Setter Property="Background" Value="{DynamicResource StateHoverBrush}" />
-      </Style>
+
       <Style Selector="^:checked /template/ Border#IconSurface, ^.Active /template/ Border#IconSurface, ^.Selected /template/ Border#IconSurface">
         <Setter Property="Background" Value="{DynamicResource ActionPrimarySubtleBrush}" />
       </Style>

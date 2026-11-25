@@ -94,7 +94,7 @@ void DaisyCaptionButton::paint(QPainter *painter, const QRectF &repaintRegion)
     }
 
     const QColor glyph = isEnabled()
-        ? ((type() == KDecoration3::DecorationButtonType::Close && (isHovered() || isPressed()))
+        ? ((type() == KDecoration3::DecorationButtonType::Close && isPressed())
             ? m_daisyDecoration->onActionForeground()
             : m_daisyDecoration->foreground())
         : m_daisyDecoration->disabledForeground();
@@ -186,8 +186,8 @@ void DaisyDecoration::reloadTheme()
     kwinConfig->reparseConfiguration();
     const KConfigGroup corners(kwinConfig, QStringLiteral("Round-Corners"));
     const auto radius = [&corners](const char *key) {
-        const qreal value = corners.readEntry(key, 16.0);
-        return std::isfinite(value) ? std::clamp(value, 0.0, 256.0) : 16.0;
+        const qreal value = corners.readEntry(key, 12.0);
+        return std::isfinite(value) ? std::clamp(value, 0.0, 256.0) : 12.0;
     };
     m_activeCornerRadius = radius("Size");
     m_inactiveCornerRadius = radius("InactiveCornerRadius");
@@ -338,7 +338,8 @@ QColor DaisyDecoration::disabledForeground() const
 
 QColor DaisyDecoration::buttonBackground(KDecoration3::DecorationButtonType type, bool hovered, bool pressed) const
 {
-    if (!hovered && !pressed) {
+    Q_UNUSED(hovered)
+    if (!pressed) {
         return Qt::transparent;
     }
 

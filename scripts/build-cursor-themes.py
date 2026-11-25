@@ -13,7 +13,9 @@ from PySide6.QtCore import Qt
 from PySide6.QtGui import QImage
 
 ROOT = Path(__file__).resolve().parents[1]
-SIZES = (24, 32, 48, 64, 96, 128)
+# Include physical sizes for 125%, 150%, 175%, 200% and 300% displays.
+# KWin can select a matching bitmap instead of enlarging a smaller cursor.
+SIZES = (24, 30, 32, 36, 40, 42, 48, 56, 60, 64, 72, 80, 84, 96, 112, 120, 128, 144, 160, 192)
 SHAPES = {
     'default': ('Pointer.cur', ['left_ptr', 'arrow', 'top_left_arrow']),
     'text': ('beam.cur', ['xterm', 'ibeam']),

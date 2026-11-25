@@ -17,12 +17,7 @@
         </Transitions>
       </Setter>
     </Style>
-    <Style Selector="Button.ColumnHeader:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="Transparent" />
-    </Style>
-    <Style Selector="Button.ColumnHeader:pointerover TextBlock">
-      <Setter Property="Foreground" Value="{DynamicResource ContentPrimaryBrush}" />
-    </Style>
+
     <Style Selector="Button.ColumnHeader.SortActive TextBlock">
       <Setter Property="Foreground" Value="{DynamicResource ContentPrimaryBrush}" />
       <Setter Property="FontWeight" Value="SemiBold" />

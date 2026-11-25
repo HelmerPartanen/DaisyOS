@@ -1,9 +1,9 @@
 {
     "KPlugin": {
         "Name": "Daisy Window Frame",
-        "Description": "DaisyOS native window clipping and inset scene borders",
+        "Description": "DaisyOS native window clipping and single theme border",
         "License": "GPL-2.0-or-later",
-        "Version": "2.2",
+        "Version": "2.3",
         "EnabledByDefault": false
     },
     "org.kde.kwin.effect": { "exclusiveGroup": "", "internal": false }

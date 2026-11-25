@@ -16,7 +16,7 @@
                             BoxShadow="{DynamicResource ElevationFlyoutShadow}">
     <controls:ShellFrameBorder Background="{DynamicResource ShellFrameInnerHighlightBrush}"
                                BorderBrush="{DynamicResource ShellSurfaceInnerBorderBrush}"
-                               BorderThickness="{DynamicResource ShellFrameBorderThickness}" BackgroundSizing="InnerBorderEdge"
+                               BorderThickness="0" BackgroundSizing="InnerBorderEdge"
                                CornerRadius="{DynamicResource RoundedXLInset}">
       <Border Background="{DynamicResource SurfaceBaseSolidBrush}"
               CornerRadius="{DynamicResource RoundedXLDoubleInset}" Padding="16,10">

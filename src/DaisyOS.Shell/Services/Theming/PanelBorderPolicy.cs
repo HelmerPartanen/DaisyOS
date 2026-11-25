@@ -16,7 +16,7 @@ internal static class PanelBorderPolicy
         {
             ("RoundedXXLInset", 32), ("RoundedXXLDoubleInset", 32),
             ("RoundedXLInset", 18), ("RoundedXLDoubleInset", 18),
-            ("RoundedLGInset", 14), ("AppWindowCornerRadiusInset", 16)
+            ("RoundedLGInset", 14), ("AppWindowCornerRadiusInset", 12)
         })
             if (disabled) resources[key] = new CornerRadius(radius);
             else resources.Remove(key);

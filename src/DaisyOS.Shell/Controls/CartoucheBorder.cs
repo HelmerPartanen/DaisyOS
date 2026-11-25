@@ -10,7 +10,7 @@ public enum CartoucheTailEdge { Bottom, Top, Left, Right }
 
 /// <summary>
 /// A seamless popover container featuring a smooth, rounded cartouche on any edge
-/// that flows continuously with the 3-tier DaisyOS shell glass border and elevation shadow.
+/// that flows continuously with the single DaisyOS shell border and elevation shadow.
 /// </summary>
 public class CartoucheBorder : Decorator
 {
@@ -18,7 +18,6 @@ public class CartoucheBorder : Decorator
     private static readonly IBrush ShadowMiddleBrush = new ImmutableSolidColorBrush(Color.FromArgb(0x1C, 0, 0, 0));
     private static readonly IBrush ShadowNearBrush = new ImmutableSolidColorBrush(Color.FromArgb(0x14, 0, 0, 0));
     private static readonly IBrush FallbackSurfaceBrush = new ImmutableSolidColorBrush(Color.FromArgb(0xFF, 0x24, 0x24, 0x26));
-    private static readonly IBrush FallbackHighlightBrush = new ImmutableSolidColorBrush(Color.FromArgb(0x20, 0xFF, 0xFF, 0xFF));
     private static readonly IBrush FallbackEdgeBrush = new ImmutableSolidColorBrush(Color.FromArgb(0x40, 0, 0, 0));
     public static readonly StyledProperty<double> TailXProperty =
         AvaloniaProperty.Register<CartoucheBorder, double>(nameof(TailX), double.NaN);
@@ -71,10 +70,10 @@ public class CartoucheBorder : Decorator
         var padding = Padding;
         var th = Math.Max(0, TailHeight);
         var edge = EffectiveTailEdge;
-        return new Thickness(padding.Left + 2 + (edge == CartoucheTailEdge.Left ? th : 0),
-            padding.Top + 2 + (edge == CartoucheTailEdge.Top ? th : 0),
-            padding.Right + 2 + (edge == CartoucheTailEdge.Right ? th : 0),
-            padding.Bottom + 2 + (edge == CartoucheTailEdge.Bottom ? th : 0));
+        return new Thickness(padding.Left + 1 + (edge == CartoucheTailEdge.Left ? th : 0),
+            padding.Top + 1 + (edge == CartoucheTailEdge.Top ? th : 0),
+            padding.Right + 1 + (edge == CartoucheTailEdge.Right ? th : 0),
+            padding.Bottom + 1 + (edge == CartoucheTailEdge.Bottom ? th : 0));
     }
 
     public static readonly StyledProperty<double> CornerRadiusProperty =
@@ -197,12 +196,6 @@ public class CartoucheBorder : Decorator
                         ?? FallbackSurfaceBrush;
         context.DrawGeometry(fillBrush, null, geometry.Fill);
 
-        // 3. Tier 2: Inner highlight (1px inset frame)
-        var innerHighlightBrush = (this.TryFindResource("ShellFrameInnerHighlightBrush", out var resInner) ? resInner as IBrush : null)
-                                  ?? InnerHighlightBrush
-                                  ?? FallbackHighlightBrush;
-        context.DrawGeometry(null, RefPen(ref _innerPen, ref _innerPenBrush, innerHighlightBrush, 1.0), geometry.Inner);
-
         // 4. Tier 1: Outer edge perimeter (1px outer frame)
         var outerEdgeBrush = (this.TryFindResource("ShellFrameOuterEdgeBrush", out var resOuter) ? resOuter as IBrush : null)
                              ?? BorderBrush
@@ -213,12 +206,10 @@ public class CartoucheBorder : Decorator
     private sealed class GeometryBundle(
         StreamGeometry shadow,
         StreamGeometry fill,
-        StreamGeometry inner,
         StreamGeometry outer)
     {
         public StreamGeometry Shadow { get; } = shadow;
         public StreamGeometry Fill { get; } = fill;
-        public StreamGeometry Inner { get; } = inner;
         public StreamGeometry Outer { get; } = outer;
     }
 
@@ -227,8 +218,8 @@ public class CartoucheBorder : Decorator
     private double _geometryTailHeight, _geometryCornerRadius;
     private CartoucheTailEdge _geometryTailEdge;
     private bool _geometryBorderless;
-    private Pen? _innerPen, _outerPen;
-    private IBrush? _innerPenBrush, _outerPenBrush;
+    private Pen? _outerPen;
+    private IBrush? _outerPenBrush;
 
     private GeometryBundle GetGeometry(
         double width,
@@ -258,8 +249,7 @@ public class CartoucheBorder : Decorator
         _geometryBorderless = borderless;
         _geometry = new GeometryBundle(
             BuildGeometry(width, height, tailX, tailWidth, tailHeight, cornerRadius, 0, tailEdge),
-            BuildGeometry(width, height, tailX, tailWidth, tailHeight, cornerRadius, borderless ? 0 : 2.0, tailEdge),
-            BuildGeometry(width, height, tailX, tailWidth, tailHeight, cornerRadius, 1.5, tailEdge),
+            BuildGeometry(width, height, tailX, tailWidth, tailHeight, cornerRadius, borderless ? 0 : 1.0, tailEdge),
             BuildGeometry(width, height, tailX, tailWidth, tailHeight, cornerRadius, 0.5, tailEdge));
         return _geometry;
     }

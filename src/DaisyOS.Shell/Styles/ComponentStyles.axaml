@@ -19,7 +19,6 @@
       <Setter Property="Foreground" Value="{DynamicResource ContentPrimaryBrush}" />
     </Style>
 
-
     <Style Selector="AccessText">
       <Setter Property="FontFamily" Value="{DynamicResource ShellFontFamily}" />
       <Setter Property="FontWeight" Value="Regular" />
@@ -70,6 +69,21 @@
     </Setter>
   </Style>
 
+  <Style Selector="Button:pressed, ToggleButton:pressed">
+    <Setter Property="RenderTransform" Value="none" />
+  </Style>
+
+  <!-- Suppress Fluent's hover palette; pressed feedback remains semantic. -->
+  <Style Selector="Button:pointerover:not(:pressed) /template/ ContentPresenter#PART_ContentPresenter, ToggleButton:pointerover:not(:pressed) /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{Binding Background, RelativeSource={RelativeSource TemplatedParent}}" />
+    <Setter Property="BorderBrush" Value="{Binding BorderBrush, RelativeSource={RelativeSource TemplatedParent}}" />
+    <Setter Property="TextBlock.Foreground" Value="{Binding Foreground, RelativeSource={RelativeSource TemplatedParent}}" />
+  </Style>
+
+  <Style Selector="Button:pressed /template/ ContentPresenter#PART_ContentPresenter, ToggleButton:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource ActionSecondaryPressedBrush}" />
+  </Style>
+
   <Style Selector="ListBoxItem, TabItem">
     <Setter Property="Transitions">
       <Transitions>
@@ -94,19 +108,15 @@
     <Setter Property="Transitions"><Transitions /></Setter>
   </Style>
 
-  <!-- Scale the complete button around its center; never transform text independently. -->
+  <!-- Button feedback changes color without changing geometry. -->
   <Style Selector="Button.Primary, Button.Secondary, Button.Subtle, Button.Ghost, Button.ShellButton, Button.SettingsNavItem, Button.LauncherTile">
     <Setter Property="RenderTransformOrigin" Value="50%,50%" />
     <Setter Property="RenderTransform" Value="none" />
     <Setter Property="Transitions">
       <Transitions>
         <BrushTransition Property="Background" Duration="{DynamicResource MotionDurationHover}" />
-        <TransformOperationsTransition Property="RenderTransform" Duration="{DynamicResource MotionDurationBase}" Easing="{StaticResource MotionEaseMove}" />
       </Transitions>
     </Setter>
-  </Style>
-  <Style Selector="Button.Primary:pressed, Button.Secondary:pressed, Button.Subtle:pressed, Button.Ghost:pressed, Button.ShellButton:pressed, Button.SettingsNavItem:pressed, Button.LauncherTile:pressed">
-    <Setter Property="RenderTransform" Value="scale(0.98)" />
   </Style>
 
   <Style Selector="Button:focus-visible /template/ Border#PART_FocusRing, ToggleButton:focus-visible /template/ Border#PART_FocusRing">
@@ -251,6 +261,7 @@
   </Style>
 
   <Style Selector="Button.Primary, ToggleButton.Primary">
+    <Setter Property="BorderBrush" Value="{DynamicResource ActionPrimaryInsetBorderBrush}" />
     <Setter Property="Background" Value="{DynamicResource ActionPrimaryBrush}" />
     <Setter Property="Foreground" Value="{DynamicResource ContentOnPrimaryActionBrush}" />
     <Setter Property="BorderThickness" Value="{DynamicResource BorderThicknessNone}" />
@@ -272,9 +283,7 @@
   <Style Selector="Button.Primary controls|DaisyIcon, ToggleButton.Primary controls|DaisyIcon">
     <Setter Property="Foreground" Value="{DynamicResource ContentOnPrimaryActionBrush}" />
   </Style>
-  <Style Selector="Button.Primary:pointerover /template/ ContentPresenter#PART_ContentPresenter, ToggleButton.Primary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-    <Setter Property="Background" Value="{DynamicResource ActionPrimaryHoverBrush}" />
-  </Style>
+
   <Style Selector="Button.Primary:pressed /template/ ContentPresenter#PART_ContentPresenter, ToggleButton.Primary:pressed /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource ActionPrimaryPressedBrush}" />
   </Style>
@@ -284,9 +293,7 @@
     <Setter Property="Foreground" Value="{DynamicResource ContentPrimaryBrush}" />
     <Setter Property="BorderThickness" Value="{DynamicResource BorderThicknessNone}" />
   </Style>
-  <Style Selector="Button.Secondary:pointerover /template/ ContentPresenter#PART_ContentPresenter, ToggleButton.Secondary:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.Subtle:pointerover /template/ ContentPresenter#PART_ContentPresenter, ToggleButton.Subtle:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.SubtleButton:pointerover /template/ ContentPresenter#PART_ContentPresenter, ToggleButton.SubtleButton:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-    <Setter Property="Background" Value="{DynamicResource ActionSecondaryHoverBrush}" />
-  </Style>
+
   <Style Selector="Button.Secondary:pressed /template/ ContentPresenter#PART_ContentPresenter, ToggleButton.Secondary:pressed /template/ ContentPresenter#PART_ContentPresenter, Button.Subtle:pressed /template/ ContentPresenter#PART_ContentPresenter, ToggleButton.Subtle:pressed /template/ ContentPresenter#PART_ContentPresenter, Button.SubtleButton:pressed /template/ ContentPresenter#PART_ContentPresenter, ToggleButton.SubtleButton:pressed /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource ActionSecondaryPressedBrush}" />
   </Style>
@@ -296,9 +303,7 @@
     <Setter Property="Foreground" Value="{DynamicResource ContentPrimaryBrush}" />
     <Setter Property="BorderThickness" Value="{DynamicResource BorderThicknessNone}" />
   </Style>
-  <Style Selector="Button.Ghost:pointerover /template/ ContentPresenter#PART_ContentPresenter, ToggleButton.Ghost:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-    <Setter Property="Background" Value="{DynamicResource StateHoverBrush}" />
-  </Style>
+
   <Style Selector="Button.Ghost:pressed /template/ ContentPresenter#PART_ContentPresenter, ToggleButton.Ghost:pressed /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource StatePressedBrush}" />
   </Style>
@@ -308,9 +313,7 @@
     <Setter Property="Foreground" Value="{DynamicResource ContentOnDangerBrush}" />
     <Setter Property="BorderThickness" Value="{DynamicResource BorderThicknessNone}" />
   </Style>
-  <Style Selector="Button.Danger:pointerover /template/ ContentPresenter#PART_ContentPresenter, ToggleButton.Danger:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-    <Setter Property="Background" Value="{DynamicResource ActionDangerHoverBrush}" />
-  </Style>
+
   <Style Selector="Button.Danger:pressed /template/ ContentPresenter#PART_ContentPresenter, ToggleButton.Danger:pressed /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource ActionDangerPressedBrush}" />
   </Style>
@@ -422,9 +425,7 @@
   <Style Selector="Button.SettingsNavItem.Active /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource SurfaceRaisedSubtleBrush}" />
   </Style>
-  <Style Selector="Button.SettingsNavItem.Active:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-    <Setter Property="Background" Value="{DynamicResource StateHoverBrush}" />
-  </Style>
+
   <Style Selector="Button.SettingsNavItem.Active:pressed /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource StatePressedBrush}" />
   </Style>

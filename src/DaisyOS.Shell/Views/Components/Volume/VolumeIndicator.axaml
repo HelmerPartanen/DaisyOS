@@ -6,7 +6,7 @@
                             HorizontalAlignment="Center" VerticalAlignment="Bottom"
                             Background="Transparent" BorderBrush="{DynamicResource ShellFrameOuterEdgeBrush}" BorderThickness="{DynamicResource ShellFrameBorderThickness}" CornerRadius="{DynamicResource RadiusPill}">
     <controls:ShellFrameBorder Background="Transparent" BorderBrush="{DynamicResource ShellSurfaceInnerBorderBrush}"
-                              BorderThickness="{DynamicResource ShellFrameBorderThickness}" BackgroundSizing="InnerBorderEdge" CornerRadius="{DynamicResource RadiusPill}">
+                              BorderThickness="0" BackgroundSizing="InnerBorderEdge" CornerRadius="{DynamicResource RadiusPill}">
       <Border Background="{DynamicResource SurfaceBaseBrush}" CornerRadius="{DynamicResource RadiusPill}" Padding="4,4,12,4">
         <Grid ColumnDefinitions="*,44">
           <controls:QuickSettingsSlider x:Name="Level" ShowThumb="False" Focusable="False" />

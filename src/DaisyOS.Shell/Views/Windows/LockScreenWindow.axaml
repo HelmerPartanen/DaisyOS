@@ -25,18 +25,8 @@
       <Setter Property="HorizontalContentAlignment" Value="Center" />
       <Setter Property="VerticalContentAlignment" Value="Center" />
       <Setter Property="RenderTransform" Value="none" />
-      <Setter Property="Transitions">
-        <Transitions>
-          <TransformOperationsTransition Property="RenderTransform" Duration="{DynamicResource MotionDurationFast}" Easing="{StaticResource MotionEaseMove}" />
-        </Transitions>
-      </Setter>
     </Style>
-    <Style Selector="Button.LockMediaBtn:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="{DynamicResource StateHoverBrush}" />
-    </Style>
-    <Style Selector="Button.LockMediaBtn:pressed">
-      <Setter Property="RenderTransform" Value="scale(0.90)" />
-    </Style>
+
     <Style Selector="Border.LockMediaArtwork">
       <Setter Property="RenderTransformOrigin" Value="50%,50%" />
       <Setter Property="RenderTransform" Value="scale(1)" />
@@ -59,19 +49,8 @@
       <Setter Property="CornerRadius" Value="{DynamicResource RadiusCircle}" />
       <Setter Property="Padding" Value="0" />
       <Setter Property="RenderTransform" Value="none" />
-      <Setter Property="Transitions">
-        <Transitions>
-          <TransformOperationsTransition Property="RenderTransform" Duration="{DynamicResource MotionDurationFast}" Easing="{StaticResource MotionEaseMove}" />
-        </Transitions>
-      </Setter>
     </Style>
-    <Style Selector="Button.LauncherUtility:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="{DynamicResource LauncherTileHoverBrush}" />
-      <Setter Property="BorderBrush" Value="Transparent" />
-    </Style>
-    <Style Selector="Button.LauncherUtility:pressed">
-      <Setter Property="RenderTransform" Value="scale(0.92)" />
-    </Style>
+
   </Window.Styles>
 
   <Grid x:Name="RootGrid"
@@ -181,7 +160,7 @@
                 Background="Transparent" BorderBrush="{DynamicResource ShellFrameOuterEdgeBrush}" BorderThickness="{DynamicResource ShellFrameBorderThickness}"
                 CornerRadius="24"
                 HorizontalAlignment="Center">
-          <controls:ShellFrameBorder BorderThickness="{DynamicResource ShellFrameBorderThickness}"
+          <controls:ShellFrameBorder BorderThickness="0"
                   BorderBrush="{DynamicResource ShellSurfaceInnerBorderBrush}" BackgroundSizing="InnerBorderEdge"
                   Background="Transparent"
                   CornerRadius="24">
@@ -219,7 +198,7 @@
                 Background="Transparent" BorderBrush="{DynamicResource ShellFrameOuterEdgeBrush}" BorderThickness="{DynamicResource ShellFrameBorderThickness}"
                 CornerRadius="20"
                 HorizontalAlignment="Center">
-          <controls:ShellFrameBorder BorderThickness="{DynamicResource ShellFrameBorderThickness}"
+          <controls:ShellFrameBorder BorderThickness="0"
                   BorderBrush="{DynamicResource ShellSurfaceInnerBorderBrush}" BackgroundSizing="InnerBorderEdge"
                   Background="Transparent"
                   CornerRadius="{Binding CornerRadius, ElementName=PasswordPillBorder}">
@@ -424,7 +403,7 @@
                                  Background="Transparent" BorderBrush="{DynamicResource ShellFrameOuterEdgeBrush}" BorderThickness="{DynamicResource ShellFrameBorderThickness}"
                                  CornerRadius="{DynamicResource RoundedXXL}"
                                  RenderTransformOrigin="0.5,0.5">
-        <controls:ShellFrameBorder BorderThickness="{DynamicResource ShellFrameBorderThickness}"
+        <controls:ShellFrameBorder BorderThickness="0"
                                    BorderBrush="{DynamicResource ShellSurfaceInnerBorderBrush}"
                                    BackgroundSizing="InnerBorderEdge"
                                    Background="Transparent"
@@ -615,7 +594,7 @@
             </Border>
             <controls:ShellFrameBorder Background="Transparent"
                     BorderBrush="{DynamicResource ShellSurfaceInnerBorderBrush}"
-                    BorderThickness="{DynamicResource ShellFrameBorderThickness}"
+                    BorderThickness="0"
                     BackgroundSizing="InnerBorderEdge"
                     CornerRadius="{DynamicResource RoundedXXLInset}"
                     IsHitTestVisible="False" />
@@ -630,7 +609,7 @@
                                    CornerRadius="{DynamicResource RoundedXXL}"
                                    HorizontalAlignment="Center"
                                    RenderTransformOrigin="0.5,0.5">
-          <controls:ShellFrameBorder BorderThickness="{DynamicResource ShellFrameBorderThickness}"
+          <controls:ShellFrameBorder BorderThickness="0"
                                      BorderBrush="{DynamicResource ShellSurfaceInnerBorderBrush}"
                                      BackgroundSizing="InnerBorderEdge"
                                      Background="Transparent"
@@ -817,7 +796,7 @@
           <Border x:Name="MorphingArtworkHighlight"
                   Background="Transparent"
                   BorderBrush="{DynamicResource ShellSurfaceInnerBorderBrush}"
-                  BorderThickness="{DynamicResource ShellFrameBorderThickness}"
+                  BorderThickness="0"
                   CornerRadius="13"
                   IsHitTestVisible="False" />
         </Panel>

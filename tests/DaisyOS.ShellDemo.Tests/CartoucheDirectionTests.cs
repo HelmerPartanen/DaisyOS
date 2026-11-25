@@ -35,8 +35,8 @@ public sealed class CartoucheDirectionTests
             window.UpdateLayout();
             Assert.Equal(tailEdge, popup.TailEdge);
             Assert.Equal(8, popup.TailHeight);
-            Assert.Equal(tailEdge == CartoucheTailEdge.Left ? 22 : 14, content.Bounds.Left);
-            Assert.Equal(tailEdge == CartoucheTailEdge.Top ? 22 : 14, content.Bounds.Top);
+            Assert.Equal(tailEdge == CartoucheTailEdge.Left ? 21 : 13, content.Bounds.Left);
+            Assert.Equal(tailEdge == CartoucheTailEdge.Top ? 21 : 13, content.Bounds.Top);
             Assert.Null(content.RenderTransform);
             if (DockGeometry.IsVertical(edge))
                 Assert.Equal(anchor.Bounds.Center.Y - popup.Bounds.Y, popup.TailY);

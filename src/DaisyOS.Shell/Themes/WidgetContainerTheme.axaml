@@ -37,7 +37,7 @@
                 </Border>
                 <Border Background="Transparent"
                         BorderBrush="{DynamicResource ShellSurfaceInnerBorderBrush}"
-                        BorderThickness="{DynamicResource ShellFrameBorderThickness}"
+                        BorderThickness="0"
                         CornerRadius="{DynamicResource RoundedXXLInset}"
                         IsHitTestVisible="False" />
               </Panel>

@@ -44,4 +44,22 @@ public sealed class GamingTelemetryTests
         }
         finally { File.Delete(path); }
     }
+
+    [Fact]
+    public void Skips_auxiliary_logs_without_fps_samples()
+    {
+        var directory = Directory.CreateTempSubdirectory();
+        try
+        {
+            var game = Path.Combine(directory.FullName, "game.csv");
+            var auxiliary = Path.Combine(directory.FullName, "auxiliary.csv");
+            File.WriteAllText(game, "fps,gpu_load\n144,90\n");
+            File.WriteAllText(auxiliary, "fps,gpu_load\n");
+            File.SetLastWriteTimeUtc(game, DateTime.UtcNow - TimeSpan.FromSeconds(1));
+            File.SetLastWriteTimeUtc(auxiliary, DateTime.UtcNow);
+
+            Assert.Equal((144d, 90d), GamingOverlay.ReadMangoHudLogs(directory.FullName, DateTime.UtcNow));
+        }
+        finally { directory.Delete(true); }
+    }
 }

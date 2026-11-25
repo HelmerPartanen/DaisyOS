@@ -58,7 +58,7 @@
       <Setter Property="BorderThickness" Value="0" /><Setter Property="Height" Value="NaN" />
       <Setter Property="MinHeight" Value="0" />
     </Style>
-    <Style Selector="Button.StoreCardLink, Button.StoreCardLink:pointerover, Button.StoreCardLink:pressed"><Setter Property="Foreground" Value="{DynamicResource ContentPrimaryBrush}" /></Style>
+    <Style Selector="Button.StoreCardLink, Button.StoreCardLink:pressed"><Setter Property="Foreground" Value="{DynamicResource ContentPrimaryBrush}" /></Style>
     <Style Selector="Button.StoreCardLink /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="Transparent" /></Style>
     <Style Selector="TextBlock.StoreAppName"><Setter Property="FontSize" Value="{DynamicResource TypeSizeBodyLarge}" /><Setter Property="FontWeight" Value="SemiBold" /></Style>
     <Style Selector="TextBlock.StoreHeading"><Setter Property="FontSize" Value="{DynamicResource TypeSizeHeading}" /><Setter Property="FontWeight" Value="SemiBold" /></Style>

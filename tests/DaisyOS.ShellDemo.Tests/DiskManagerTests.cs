@@ -84,8 +84,7 @@ public class DiskManagerTests
             Dispatcher.UIThread.RunJobs();
             AvaloniaHeadlessPlatform.ForceRenderTimerTick();
             Assert.True(hoverButton.IsPointerOver);
-            Assert.True(hoverButton.TryFindResource("StateHoverBrush", window.ActualThemeVariant, out var hover));
-            Assert.Equal(((ISolidColorBrush)hover!).Color, ((ISolidColorBrush)presenter.Background!).Color);
+            Assert.Equal(((ISolidColorBrush)hoverButton.Background!).Color, ((ISolidColorBrush)presenter.Background!).Color);
             hoverButton.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
             Assert.Equal(hoverButton.DataContext, list.SelectedItem);
             window.MouseMove(new Point(window.Width - 10, window.Height - 10));

@@ -10,7 +10,7 @@
   <!--
     Shared reusable shell menu styles across the entire OS.
     Uses the same double-stage glass frame as the bottom chrome and LocalSend modal:
-    Outer edge (ShellFrameOuterEdgeBrush) -> Inner highlight (ShellFrameInnerHighlightBrush) ->
+    Single theme border (ShellFrameOuterEdgeBrush) ->
     Surface card (SurfaceOverlayBrush).
   -->
 
@@ -549,7 +549,7 @@
     <Setter Property="Padding" Value="6,4" />
     <Setter Property="Foreground" Value="{DynamicResource ContentSecondaryBrush}" />
   </Style>
-  <Style Selector="Button.SubtleLink:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.SubtleLink:flyout-open /template/ ContentPresenter#PART_ContentPresenter">
+  <Style Selector="Button.SubtleLink:flyout-open /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource StateHoverBrush}" />
   </Style>
   <Style Selector="Button.SubtleLink:pressed /template/ ContentPresenter#PART_ContentPresenter">
@@ -623,12 +623,10 @@
   <Style Selector="Button.WidgetSizeButton controls|DaisyIcon.WidgetSizeIcon">
     <Setter Property="Foreground" Value="{DynamicResource ContentSecondaryBrush}" />
   </Style>
-  <Style Selector="Button.WidgetSizeButton:pointerover controls|DaisyIcon.WidgetSizeIcon,
-                   Button.WidgetSizeButton.Active controls|DaisyIcon.WidgetSizeIcon">
+  <Style Selector="Button.WidgetSizeButton.Active controls|DaisyIcon.WidgetSizeIcon">
     <Setter Property="Foreground" Value="{DynamicResource ContentPrimaryBrush}" />
   </Style>
-  <Style Selector="Button.WidgetSizeButton:pointerover /template/ Border#ButtonBorder,
-                   Button.WidgetSizeButton.Active /template/ Border#ButtonBorder">
+  <Style Selector="Button.WidgetSizeButton.Active /template/ Border#ButtonBorder">
     <Setter Property="Background" Value="{DynamicResource StateHoverBrush}" />
   </Style>
   <Style Selector="Button.WidgetSizeButton:pressed /template/ Border#ButtonBorder">

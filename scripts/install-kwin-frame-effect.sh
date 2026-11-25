@@ -105,8 +105,8 @@ atomic_install 0755 "$build_dir/daisyframe.so" "$plugin_dir/daisyframe.so"
 kwriteconfig6 --file kwinrc --group Plugins --key kwin4_effect_shapecornersEnabled false
 kwriteconfig6 --file kwinrc --group Plugins --key daisyframeEnabled true
 "$repo_root/scripts/configure-kwin-blur.sh" --runtime
-kwriteconfig6 --file kwinrc --group Round-Corners --key Size 16
-kwriteconfig6 --file kwinrc --group Round-Corners --key InactiveCornerRadius 16
+kwriteconfig6 --file kwinrc --group Round-Corners --key Size 12
+kwriteconfig6 --file kwinrc --group Round-Corners --key InactiveCornerRadius 12
 kwriteconfig6 --file kwinrc --group Round-Corners --key AnimationDuration 180
 kwriteconfig6 --file kwinrc --group Round-Corners --key MarkWindowsTranslucent true
 kwriteconfig6 --file kwinrc --group Round-Corners --key UseNativeDecorationShadows true

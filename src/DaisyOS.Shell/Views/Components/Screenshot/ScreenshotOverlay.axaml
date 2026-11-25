@@ -22,11 +22,6 @@
       <Setter Property="FontWeight" Value="Medium" />
       <Setter Property="HorizontalContentAlignment" Value="Center" />
       <Setter Property="VerticalContentAlignment" Value="Center" />
-      <Setter Property="Transitions">
-        <Transitions>
-          <TransformOperationsTransition Property="RenderTransform" Duration="{DynamicResource MotionDurationFast}"  Easing="{StaticResource MotionEaseMove}"/>
-        </Transitions>
-      </Setter>
     </Style>
     <Style Selector="Button.ModeBtn /template/ ContentPresenter#PART_ContentPresenter">
       <Setter Property="Background" Value="Transparent" />
@@ -36,17 +31,6 @@
       <Setter Property="Foreground" Value="{DynamicResource ContentSecondaryBrush}" />
     </Style>
 
-    <Style Selector="Button.ModeBtn:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="{DynamicResource StateHoverBrush}" />
-      <Setter Property="TextBlock.Foreground" Value="{DynamicResource ContentPrimaryBrush}" />
-    </Style>
-    <Style Selector="Button.ModeBtn:pointerover TextBlock">
-      <Setter Property="Foreground" Value="{DynamicResource ContentPrimaryBrush}" />
-    </Style>
-
-    <Style Selector="Button.ModeBtn:pressed">
-      <Setter Property="RenderTransform" Value="scale(0.96)" />
-    </Style>
     <Style Selector="Button.ModeBtn:pressed /template/ ContentPresenter#PART_ContentPresenter">
       <Setter Property="Background" Value="{DynamicResource StatePressedBrush}" />
     </Style>
@@ -74,11 +58,6 @@
       <Setter Property="FontWeight" Value="Medium" />
       <Setter Property="HorizontalContentAlignment" Value="Center" />
       <Setter Property="VerticalContentAlignment" Value="Center" />
-      <Setter Property="Transitions">
-        <Transitions>
-          <TransformOperationsTransition Property="RenderTransform" Duration="{DynamicResource MotionDurationFast}"  Easing="{StaticResource MotionEaseMove}"/>
-        </Transitions>
-      </Setter>
     </Style>
     <Style Selector="Button.OptionBtn /template/ ContentPresenter#PART_ContentPresenter, ToggleButton.OptionBtn /template/ ContentPresenter#PART_ContentPresenter">
       <Setter Property="Background" Value="Transparent" />
@@ -88,17 +67,6 @@
       <Setter Property="Foreground" Value="{DynamicResource ContentSecondaryBrush}" />
     </Style>
 
-    <Style Selector="Button.OptionBtn:pointerover /template/ ContentPresenter#PART_ContentPresenter, ToggleButton.OptionBtn:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="{DynamicResource StateHoverBrush}" />
-      <Setter Property="TextBlock.Foreground" Value="{DynamicResource ContentPrimaryBrush}" />
-    </Style>
-    <Style Selector="Button.OptionBtn:pointerover TextBlock, ToggleButton.OptionBtn:pointerover TextBlock">
-      <Setter Property="Foreground" Value="{DynamicResource ContentPrimaryBrush}" />
-    </Style>
-
-    <Style Selector="Button.OptionBtn:pressed, ToggleButton.OptionBtn:pressed">
-      <Setter Property="RenderTransform" Value="scale(0.95)" />
-    </Style>
     <Style Selector="Button.OptionBtn:pressed /template/ ContentPresenter#PART_ContentPresenter, ToggleButton.OptionBtn:pressed /template/ ContentPresenter#PART_ContentPresenter">
       <Setter Property="Background" Value="{DynamicResource StatePressedBrush}" />
     </Style>
@@ -390,7 +358,7 @@
             BoxShadow="{DynamicResource ElevationShellDialogShadow}"
             PointerPressed="OnToolbarPointerPressed">
       <controls:ShellFrameBorder Background="Transparent"
-              BorderBrush="{DynamicResource ShellSurfaceInnerBorderBrush}" BorderThickness="{DynamicResource ShellFrameBorderThickness}" BackgroundSizing="InnerBorderEdge"
+              BorderBrush="{DynamicResource ShellSurfaceInnerBorderBrush}" BorderThickness="0" BackgroundSizing="InnerBorderEdge"
               CornerRadius="{DynamicResource RoundedXLInset}">
         <Border Background="{DynamicResource SurfaceBaseBrush}"
                 CornerRadius="{DynamicResource RoundedXLDoubleInset}"

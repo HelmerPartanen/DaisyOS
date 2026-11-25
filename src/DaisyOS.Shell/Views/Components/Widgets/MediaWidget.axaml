@@ -40,14 +40,6 @@
     <Style Selector="Border#MediaFrame Button.ShellButton">
       <Setter Property="CornerRadius" Value="{DynamicResource RoundedMD}"/>
       <Setter Property="RenderTransform" Value="none"/>
-      <Setter Property="Transitions">
-        <Transitions>
-          <TransformOperationsTransition Property="RenderTransform" Duration="{DynamicResource MotionDurationFast}" Easing="{StaticResource MotionEaseMove}"/>
-        </Transitions>
-      </Setter>
-    </Style>
-    <Style Selector="Border#MediaFrame Button.ShellButton:pressed">
-      <Setter Property="RenderTransform" Value="scale(0.92)"/>
     </Style>
   </UserControl.Styles>
 
@@ -59,7 +51,7 @@
             CornerRadius="{DynamicResource RoundedXL}"
             PointerPressed="OnMediaPointerPressed">
       <controls:ShellFrameBorder x:Name="MediaInnerFrame" Background="Transparent"
-              BackgroundSizing="InnerBorderEdge" BorderThickness="{DynamicResource ShellFrameBorderThickness}"
+              BackgroundSizing="InnerBorderEdge" BorderThickness="0"
               CornerRadius="{DynamicResource RoundedXLInset}">
         <Border x:Name="MediaFill"
                 CornerRadius="{DynamicResource RoundedXLDoubleInset}"

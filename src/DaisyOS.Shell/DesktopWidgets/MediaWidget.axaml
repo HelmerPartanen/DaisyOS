@@ -48,24 +48,12 @@
       <Setter Property="HorizontalContentAlignment" Value="Center" />
       <Setter Property="VerticalContentAlignment" Value="Center" />
       <Setter Property="RenderTransform" Value="none" />
-      <Setter Property="Transitions">
-        <Transitions>
-          <TransformOperationsTransition Property="RenderTransform" Duration="{DynamicResource MotionDurationFast}" Easing="{StaticResource MotionEaseMove}" />
-        </Transitions>
-      </Setter>
     </Style>
-    <Style Selector="Button.MediaBtn:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="{DynamicResource StateHoverBrush}" />
-    </Style>
+
     <!-- Artwork controls use the dark subtle-button material in either theme. -->
-    <Style Selector="Button.MediaBtn.MediumMediaBtn:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="{DynamicResource ArtworkControlHoverBrush}" />
-    </Style>
+
     <Style Selector="Button.MediaBtn.MediumMediaBtn:pressed /template/ ContentPresenter#PART_ContentPresenter">
       <Setter Property="Background" Value="{DynamicResource WhiteAlpha20Brush}" />
-    </Style>
-    <Style Selector="Button.MediaBtn:pressed">
-      <Setter Property="RenderTransform" Value="scale(0.90)" />
     </Style>
 
     <!-- Both pointer and keyboard interaction reveal the same transport controls. -->

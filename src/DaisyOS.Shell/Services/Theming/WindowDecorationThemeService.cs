@@ -104,7 +104,7 @@ public sealed class WindowDecorationThemeService
             ("TitleFontPixels", ResolveDouble(application, theme, "KWinDecorationTitleFontPixels", 13).ToString(global::System.Globalization.CultureInfo.InvariantCulture)),
             ("ActionPrimary", ToArgb(ResolveColor(application, theme, "ActionPrimaryBrush", "ActionPrimaryColor", theme == ThemeVariant.Light ? "#FF1598FF" : "#FF148BE8"))),
             ("ReduceMotion", application is App app && app.ReduceMotionEnabled ? "true" : "false"),
-            ("CornerRadius", ResolveDouble(application, theme, "AppWindowCornerRadiusValue", 16).ToString(global::System.Globalization.CultureInfo.InvariantCulture))
+            ("CornerRadius", ResolveDouble(application, theme, "AppWindowCornerRadiusValue", 12).ToString(global::System.Globalization.CultureInfo.InvariantCulture))
         };
 
         var builder = new StringBuilder("[Decoration]\n");
@@ -154,7 +154,7 @@ public sealed class WindowDecorationThemeService
             new("StatusDanger", ToArgb(ResolveColor(application, theme, "ActionDangerHoverBrush", "ActionDangerHoverColor", "#FFB8212C"))),
             new("FrameOuter", ToArgb(ResolveColor(application, theme, "ShellFrameOuterEdgeBrush", "ShellFrameOuterEdgeColor", "#99000000"))),
             new("FrameInner", ToArgb(ResolveColor(application, theme, "ShellFrameInnerHighlightBrush", "ShellFrameInnerHighlightColor", "#26FFFFFF"))),
-            new("CornerRadius", ResolveDouble(application, theme, "AppWindowCornerRadiusValue", 16).ToString(global::System.Globalization.CultureInfo.InvariantCulture)),
+            new("CornerRadius", ResolveDouble(application, theme, "AppWindowCornerRadiusValue", 12).ToString(global::System.Globalization.CultureInfo.InvariantCulture)),
             new("TitleBarHeight", ResolveDouble(application, theme, "KWinDecorationTitleBarHeight", 32).ToString(global::System.Globalization.CultureInfo.InvariantCulture)),
             new("CaptionButtonWidth", ResolveDouble(application, theme, "KWinDecorationCaptionButtonWidth", 46).ToString(global::System.Globalization.CultureInfo.InvariantCulture)),
             new("CaptionGlyphSize", ResolveDouble(application, theme, "KWinDecorationCaptionGlyphSize", 10).ToString(global::System.Globalization.CultureInfo.InvariantCulture)),
@@ -177,8 +177,8 @@ public sealed class WindowDecorationThemeService
         static string Rgb(Color color) => $"#{color.R:X2}{color.G:X2}{color.B:X2}";
         return
         [
-            new("Size", ResolveDouble(application, theme, "AppWindowCornerRadiusValue", 16).ToString(global::System.Globalization.CultureInfo.InvariantCulture)),
-            new("InactiveCornerRadius", ResolveDouble(application, theme, "AppWindowCornerRadiusValue", 16).ToString(global::System.Globalization.CultureInfo.InvariantCulture)),
+            new("Size", ResolveDouble(application, theme, "AppWindowCornerRadiusValue", 12).ToString(global::System.Globalization.CultureInfo.InvariantCulture)),
+            new("InactiveCornerRadius", ResolveDouble(application, theme, "AppWindowCornerRadiusValue", 12).ToString(global::System.Globalization.CultureInfo.InvariantCulture)),
             new("OutlineThickness", "1"),
             new("InactiveOutlineThickness", "1"),
             new("OutlineColor", Rgb(outer)),

@@ -62,4 +62,26 @@ public sealed class AutomaticGameTelemetryTests
         }
         finally { File.Delete(table); }
     }
+
+    [Fact]
+    public async Task Queues_capture_before_a_suspended_renderer_can_greet()
+    {
+        var user = "test-" + Guid.NewGuid().ToString("N");
+        var name = "daisyos-fps-" + user + "-2468";
+        var table = Path.GetTempFileName();
+        using var server = new Socket(AddressFamily.Unix, SocketType.Stream, ProtocolType.Unspecified);
+        server.Bind(new UnixDomainSocketEndPoint("\0" + name)); server.Listen(1);
+        try
+        {
+            File.WriteAllText(table, "000: socket @" + name + "\n");
+            var controller = new GameFrameTelemetryController(table, user);
+            await controller.UpdateAsync(true, 2468, default).WaitAsync(TimeSpan.FromSeconds(1));
+
+            using var peer = await server.AcceptAsync().WaitAsync(TimeSpan.FromSeconds(1));
+            var buffer = new byte[100];
+            var length = await peer.ReceiveAsync(buffer, SocketFlags.None).WaitAsync(TimeSpan.FromSeconds(1));
+            Assert.Equal(":logging=1;", Encoding.ASCII.GetString(buffer, 0, length));
+        }
+        finally { File.Delete(table); }
+    }
 }

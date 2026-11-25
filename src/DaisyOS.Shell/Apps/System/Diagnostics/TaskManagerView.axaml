@@ -11,7 +11,7 @@
     </Border>
    </ControlTemplate></Setter>
    <Style Selector="^:focus-visible /template/ Border#PART_FocusRing"><Setter Property="BorderBrush" Value="{DynamicResource FocusRingBrush}"/></Style>
-   <Style Selector="^:pointerover"><Setter Property="Opacity" Value="0.92"/></Style>
+
   </ControlTheme>
 
   <DataTemplate x:Key="ResourceDetailTemplate" x:DataType="diag:DetailRow">

@@ -32,6 +32,24 @@ class DesktopTests(unittest.TestCase):
     def test_quotes_paths_with_spaces_and_field_codes(self):
         self.assertEqual('"/tmp/my games/100%%/wrapper"', installer.quote_exec(Path('/tmp/my games/100%/wrapper')))
 
+    def test_game_appimage_is_instrumented_and_unrelated_apps_are_untouched(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            applications = root / 'applications'
+            applications.mkdir()
+            epic = applications / 'epic-games-launcher.desktop'
+            original = '[Desktop Entry]\nName=Epic Games Launcher\nExec="/games/Epic Games.AppImage"\nCategories=Game\nX-DaisyOS-AppImage=epic-games-launcher\n'
+            epic.write_text(original)
+            editor = applications / 'editor.desktop'
+            editor.write_text('[Desktop Entry]\nExec=editor\nCategories=Development;\n')
+            subprocess.run(['python3', str(Path(__file__).with_name('install-user-gaming-integration.py')),
+                            '--bin-dir', str(root / 'bin'), '--applications-dir', str(applications)],
+                           env=dict(os.environ, XDG_DATA_DIRS=str(root / 'empty')), check=True, capture_output=True)
+            self.assertIn('daisyos-game-launcher" "/games/Epic Games.AppImage"', epic.read_text())
+            self.assertIn('X-DaisyOS-AppImage=epic-games-launcher', epic.read_text())
+            self.assertEqual(original, epic.with_name(epic.name + '.before-daisyos-telemetry').read_text())
+            self.assertNotIn('daisyos-game-launcher', editor.read_text())
+
     def test_install_preserves_existing_override_and_is_idempotent(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
