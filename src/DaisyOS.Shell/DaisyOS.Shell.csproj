@@ -80,6 +80,16 @@
     </None>
   </ItemGroup>
   <!-- Project references do not import Avalonia's NuGet build targets. -->
+  <PropertyGroup>
+    <DaisyMaterialBuild>$(MSBuildProjectDirectory)/../../artifacts/native/daisy-material</DaisyMaterialBuild>
+  </PropertyGroup>
+  <ItemGroup Condition="$([MSBuild]::IsOSPlatform('Linux'))">
+    <None Include="$(DaisyMaterialBuild)/libdaisy-material.so.1.0.0" Link="libdaisy-material.so.1" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+  <Target Name="BuildDaisyMaterialClient" BeforeTargets="PrepareForBuild" Condition="$([MSBuild]::IsOSPlatform('Linux')) and '$(DesignTimeBuild)' != 'true'">
+    <Exec Command="cmake -S &quot;$(MSBuildProjectDirectory)/../native/daisy_material&quot; -B &quot;$(DaisyMaterialBuild)&quot; -DCMAKE_BUILD_TYPE=Release" />
+    <Exec Command="cmake --build &quot;$(DaisyMaterialBuild)&quot; --parallel 2" />
+  </Target>
   <Import Project="../../external/Avalonia/src/tools/Avalonia.Generators/Avalonia.Generators.props" />
   <Import Project="../../external/Avalonia/build/BuildTargets.targets" />
   <ItemGroup>

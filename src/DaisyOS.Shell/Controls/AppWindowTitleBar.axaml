@@ -35,7 +35,7 @@
     </Style>
   </UserControl.Styles>
 
-  <Border Background="{DynamicResource SurfaceBaseSolidBrush}"
+  <Border Background="{DynamicResource WindowChromeBrush}"
           BorderThickness="0"
           CornerRadius="{DynamicResource AppWindowTopCornerRadius}"
           ClipToBounds="True"

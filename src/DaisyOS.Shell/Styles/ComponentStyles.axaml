@@ -378,7 +378,7 @@
   <!-- Standard feedback hosts compose the same icon/title/body/action rhythm. -->
   <Style Selector="Border.FeedbackState">
     <Setter Property="Background" Value="{DynamicResource SurfaceSunkenBrush}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource StrokeSubtleBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource StrokeDefaultBrush}" />
     <Setter Property="BorderThickness" Value="{DynamicResource BorderThicknessDefault}" />
     <Setter Property="CornerRadius" Value="{DynamicResource RadiusSurface}" />
     <Setter Property="Padding" Value="{DynamicResource PanelPadding}" />

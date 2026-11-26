@@ -223,7 +223,7 @@
     </Style>
   </UserControl.Styles>
 
-  <Grid x:Name="SettingsLayout" ColumnDefinitions="260,*" Background="{DynamicResource SurfaceBaseSolidBrush}">
+  <Grid x:Name="SettingsLayout" ColumnDefinitions="260,*" Background="{DynamicResource WindowChromeBrush}">
     <!-- Familiar persistent navigation: account, search, then settings categories. -->
     <Border x:Name="NavigationSidebar" Grid.Column="0"
             Background="{DynamicResource SurfaceRaisedSubtleBrush}"
@@ -756,6 +756,22 @@
                   </StackPanel>
                 </Border>
               </StackPanel>
+            </Border>
+
+            <Border Classes="SettingsGroupCard">
+              <Border Classes="SettingsGroupRow">
+                <Grid ColumnDefinitions="*,Auto">
+                  <StackPanel Spacing="2">
+                    <TextBlock Text="Shell material" Classes="SettingsLabel" />
+                    <TextBlock Text="Appearance of panels, widgets, menus and flyouts" Classes="SettingsDescription" />
+                  </StackPanel>
+                  <ComboBox x:Name="ShellMaterialPicker" Grid.Column="1" VerticalAlignment="Center"
+                            SelectionChanged="OnShellMaterialSelectionChanged">
+                    <ComboBoxItem Content="Frosted glass" />
+                    <ComboBoxItem Content="Mica" />
+                  </ComboBox>
+                </Grid>
+              </Border>
             </Border>
 
             <Border Classes="SettingsGroupCard">

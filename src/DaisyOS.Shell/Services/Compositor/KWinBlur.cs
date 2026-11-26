@@ -24,6 +24,10 @@ internal sealed class KWinBlur : IDisposable
     private int _geometryUpdateDepth;
     private readonly Func<IEnumerable<Control>>? _regionControls;
     private List<WaylandBlurRect>? _lastRegions;
+    private bool? _lastMica;
+    private bool? _lastSolid;
+    internal Func<bool>? UseMica { get; set; }
+    internal Func<bool>? UseSolidFallback { get; set; }
     internal Func<IEnumerable<WaylandBlurRect>>? AdditionalRegions { get; set; }
     private readonly HashSet<Visual> _watchedVisuals = [];
     private readonly HashSet<Transform> _watchedTransforms = [];
@@ -43,8 +47,38 @@ internal sealed class KWinBlur : IDisposable
             control.LayoutUpdated += OnLayoutUpdated;
             control.PropertyChanged += OnControlPropertyChanged;
         }
+        surface.PropertyChanged += OnSurfacePropertyChanged;
         surface.Opened += OnOpened;
         surface.Closed += OnClosed;
+    }
+
+    private void OnSurfacePropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
+    {
+        if (UseMica is not null && (e.Property == Window.ActualTransparencyLevelProperty ||
+            e.Property == TopLevel.ActualThemeVariantProperty)) UpdateMaterialBrush(UseMica(), UseSolidFallback?.Invoke() ?? false);
+    }
+
+    private static readonly IBrush LightMaterialFallback = new Avalonia.Media.Immutable.ImmutableSolidColorBrush(Color.FromRgb(242, 242, 242));
+    private static readonly IBrush DarkMaterialFallback = new Avalonia.Media.Immutable.ImmutableSolidColorBrush(Color.FromRgb(23, 23, 23));
+    private static readonly string[] MaterialBrushKeys = ["SurfaceBaseBrush", "SurfaceOverlayBrush", "ContextMenuBackgroundBrush"];
+    private void UpdateMaterialBrush(bool mica, bool solid)
+    {
+        var theme = _surface.ActualThemeVariant == Avalonia.Styling.ThemeVariant.Light
+            ? Avalonia.Styling.ThemeVariant.Light : Avalonia.Styling.ThemeVariant.Dark;
+        IBrush Resolve(string key, IBrush defaultBrush) => Application.Current?.TryGetResource(key, theme, out var value) == true && value is IBrush brush
+            ? brush : defaultBrush;
+        var fallback = Resolve("SurfaceBaseSolidBrush", theme == Avalonia.Styling.ThemeVariant.Light ? LightMaterialFallback : DarkMaterialFallback);
+        var brush = mica && !solid && _surface.ActualTransparencyLevel == WindowTransparencyLevel.Mica
+            ? Brushes.Transparent : fallback;
+        foreach (var key in MaterialBrushKeys)
+        {
+            if (!mica && !solid) _surface.Resources.Remove(key);
+            else if (!_surface.Resources.TryGetValue(key, out var previous) || !ReferenceEquals(previous, brush))
+                _surface.Resources[key] = brush;
+        }
+        var panel = mica || solid ? brush : Resolve("SurfaceBaseBrush", fallback);
+        if (!_surface.Resources.TryGetValue("PanelMicaBrush", out var oldPanel) || !ReferenceEquals(oldPanel, panel))
+            _surface.Resources["PanelMicaBrush"] = panel;
     }
 
     private void OnOpened(object? sender, EventArgs e)
@@ -152,8 +186,14 @@ internal sealed class KWinBlur : IDisposable
         if (_disposed) return;
         GeometryChanged?.Invoke();
         var regions = BuildRegions();
-        if (_lastRegions is not null && _lastRegions.SequenceEqual(regions)) return;
-        LayerShellWindow.SetBlurRegions(_surface, regions);
+        var mica = UseMica?.Invoke() ?? false;
+        var solid = UseSolidFallback?.Invoke() ?? false;
+        if (UseMica is not null) UpdateMaterialBrush(mica, solid);
+        if (_lastRegions is not null && _lastRegions.SequenceEqual(regions) && _lastMica == mica && _lastSolid == solid) return;
+        if (UseMica is not null) LayerShellWindow.SetMicaRegions(_surface, solid ? [] : regions, mica && !solid);
+        else LayerShellWindow.SetBlurRegions(_surface, regions);
+        _lastMica = mica;
+        _lastSolid = solid;
         _lastRegions = regions;
     }
 
@@ -340,12 +380,14 @@ internal sealed class KWinBlur : IDisposable
             control.LayoutUpdated -= OnLayoutUpdated;
             control.PropertyChanged -= OnControlPropertyChanged;
         }
+        _surface.PropertyChanged -= OnSurfacePropertyChanged;
         _surface.Opened -= OnOpened;
         _surface.Closed -= OnClosed;
         foreach (var visual in _watchedVisuals) visual.PropertyChanged -= OnControlPropertyChanged;
         foreach (var transform in _watchedTransforms) transform.Changed -= OnTransformChanged;
         _watchedVisuals.Clear();
         _watchedTransforms.Clear();
-        LayerShellWindow.SetBlurRegions(_surface, []);
+        if (UseMica is not null) LayerShellWindow.SetMicaRegions(_surface, [], false);
+        else LayerShellWindow.SetBlurRegions(_surface, []);
     }
 }

@@ -17,7 +17,7 @@
     WindowStartupLocation="CenterScreen"
     WindowDecorations="None"
     TextOptions.TextRenderingMode="Antialias"
-    Background="{DynamicResource SurfaceBaseSolidBrush}"
+    Background="{DynamicResource WindowContentLayerBrush}"
     PointerPressed="OnWindowPointerPressed"
     KeyDown="OnWindowKeyDown">
 
@@ -223,12 +223,12 @@
               </StackPanel>
             </ScrollViewer>
               </Border>
-            <Grid Grid.Column="1" x:Name="ContentLayout" RowDefinitions="44,Auto,*,Auto" Background="{DynamicResource SurfaceBaseSolidBrush}">
+            <Grid Grid.Column="1" x:Name="ContentLayout" RowDefinitions="44,Auto,*,Auto" Background="{DynamicResource WindowChromeBrush}">
 
               <!-- ROW 0: TABS AREA & WINDOW CONTROLS -->
               <Panel x:Name="TabRow"
                      Grid.Row="0"
-                     Background="{DynamicResource SurfaceBaseSolidBrush}"
+                     Background="{DynamicResource WindowChromeBrush}"
                      PointerPressed="OnTabRowPointerPressed">
         <!-- Bottom divider under tab row -->
         <Grid ColumnDefinitions="*,Auto">
@@ -323,7 +323,7 @@
       </Panel>
 
       <!-- ROW 1: NAVIGATION TOOLBAR (ALL 4 BUTTONS ARE STANDARD SHELL GHOST BUTTONS) -->
-          <Panel Grid.Row="1" Background="{DynamicResource SurfaceBaseSolidBrush}" ZIndex="20" ClipToBounds="False">
+          <Panel Grid.Row="1" Background="{DynamicResource WindowContentLayerBrush}" ZIndex="20" ClipToBounds="False">
             <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" Margin="14,8" VerticalAlignment="Center">
 
               <!-- All 4 Nav Controls (Back, Forward, Up, Refresh) using identical ShellButton ghost style -->
@@ -855,7 +855,7 @@
           </Grid>
 
           <!-- ROW 3: BOTTOM STATUS BAR / PICKER FOOTER -->
-          <Panel Grid.Row="3" MinHeight="{DynamicResource ControlHeightStandard}" Background="{DynamicResource SurfaceBaseSolidBrush}">
+          <Panel Grid.Row="3" MinHeight="{DynamicResource ControlHeightStandard}" Background="{DynamicResource WindowContentLayerBrush}">
             <!-- Divider above Status Bar -->
             <Rectangle VerticalAlignment="Top" Height="1" Fill="{DynamicResource StrokeSubtleBrush}" />
 

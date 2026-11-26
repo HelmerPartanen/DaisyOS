@@ -17,6 +17,7 @@ internal interface IWSurface
 {
     /// <summary>Tears down all wayland-side resources and unregisters this surface.</summary>
     void Disconnect();
+    void SetWindowMaterial(uint kind, uint theme);
 
     /// <summary>
     /// Sets the cursor and refreshes the pointer cursor if this surface is focused.

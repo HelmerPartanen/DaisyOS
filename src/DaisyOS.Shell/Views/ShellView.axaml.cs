@@ -39,6 +39,13 @@ namespace DaisyOS.Shell.Views
             DockReservedExtent = ShellSurfacePlan.PanelExtent(_taskbarPreferences, taskbarSize);
             _taskbarAutoHideTimer.Interval = _systemBarAutoHideTimer.Interval = _mediaAutoHideTimer.Interval = TimeSpan.FromMilliseconds(_taskbarPreferences.HideDelayMilliseconds);
             TaskbarContent.ApplyDockPreferences(_taskbarPreferences);
+            BottomBarBackground.BorderThickness = DockEdge switch
+            {
+                DockEdge.Top => new Thickness(0, 0, 0, 1),
+                DockEdge.Left => new Thickness(0, 0, 1, 0),
+                DockEdge.Right => new Thickness(1, 0, 0, 0),
+                _ => new Thickness(0, 1, 0, 0)
+            };
             SystemBarContent.SetDockEdge(DockEdge);
             SystemBarContent.DockOverlay?.SetDockEdge(DockEdge, DockReservedExtent);
             MediaWidgetContent.SetDockEdge(DockEdge);

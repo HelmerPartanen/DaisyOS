@@ -569,6 +569,7 @@ public partial class WallpaperLayer : UserControl
                 ? await HeicWallpaper.ResolveFrameAsync(resolvedPath, dark, DateTimeOffset.Now)
                 : wallpaperUri;
             if (!_isLoaded || requestVersion != Volatile.Read(ref _loadRequestVersion)) return;
+            if (isHeic) _app?.PublishResolvedMicaWallpaper(wallpaperUri, imagePath);
             if (_wallpaperImageService?.WallpaperPath == imagePath && _presentedWallpaperUri == wallpaperUri)
             {
                 CompletePresentation(wallpaperUri, true);

@@ -128,6 +128,7 @@ namespace DaisyOS.Shell.Apps.System.Settings
             new("Taskbar", "AUTO-HIDE", "Auto-hide taskbar components", "Hide the taskbar, system bar and media controls together", "taskbar systembar system bar media dock auto-hide maximize fullscreen"),
             new("Appearance", "", "Profile picture", "Shown in the launcher and on the lock screen.", "profile avatar account user photo picture"),
             new("Appearance", "", "Wallpaper", "Desktop picture or video wallpaper", "wallpaper background picture video live"),
+            new("Appearance", "", "Shell material", "Frosted glass or wallpaper-based Mica for shell components", "shell material mica frosted glass blur panels widgets menus flyouts"),
             new("Appearance", "", "Panel borders", "Show borders around desktop panels", "panel borders outline appearance"),
             new("Appearance", "", "Accent color", "Control and focus colors", "accent colour color focus"),
             new("Input", "CURSOR", "Cursor", "Pointer theme and cursor size", "cursor pointer theme size mouse"),
@@ -2497,7 +2498,8 @@ namespace DaisyOS.Shell.Apps.System.Settings
         {
             AddSection(Loc.Get("DISPLAY"), Loc.Get("These changes apply immediately across the DaisyOS shell."),
                 Toggle("High contrast", "accessibility.high-contrast", false, value => { _ = SetHighContrast(value); }),
-                Toggle("Reduce motion", "accessibility.reduce-motion", false, value => { _ = SetReduceMotion(value); }));
+                Toggle("Reduce motion", "accessibility.reduce-motion", false, value => { _ = SetReduceMotion(value); }),
+                Toggle("Transparency effects", "accessibility.transparency", true, value => { if (Application.Current is App app) _ = app.SetTransparencyEffectsAsync(value); }));
         }
 
         private string _displayLanguageTag = Loc.Culture.Name;
@@ -3307,6 +3309,7 @@ namespace DaisyOS.Shell.Apps.System.Settings
             {
                 "accessibility.high-contrast" when app is not null => app.HighContrastEnabled,
                 "accessibility.reduce-motion" when app is not null => app.ReduceMotionEnabled,
+                "accessibility.transparency" when app is not null => app.TransparencyEffectsEnabled,
                 "notifications.dnd" when app is not null => app.SessionState.DoNotDisturb,
                 "gaming.mode" when app is not null => app.SessionState.GamingMode,
                 "system.show-date" when app is not null => app.SessionState.ShowDateInSystemBar,
@@ -3904,6 +3907,12 @@ namespace DaisyOS.Shell.Apps.System.Settings
             await app.SetSolidWallpaperAsync(color);
         }
 
+        private async void OnShellMaterialSelectionChanged(object? sender, SelectionChangedEventArgs e)
+        {
+            if (!_isRefreshingAppearanceControls && Application.Current is App app && ShellMaterialPicker.SelectedIndex >= 0)
+                await app.SetShellMaterialAsync((DaisyOS.Shell.Services.Appearance.ShellMaterial)ShellMaterialPicker.SelectedIndex);
+        }
+
         private async void OnDisablePanelBordersToggled(object? sender, RoutedEventArgs e)
         {
             if (!_isRefreshingAppearanceControls && Application.Current is App app)
@@ -4044,6 +4053,7 @@ namespace DaisyOS.Shell.Apps.System.Settings
             };
             AutomaticThemeInfo.IsVisible = app.CurrentThemeMode == ThemeMode.Automatic;
             AutomaticThemeInfo.Text = app.GetAutomaticThemeScheduleDescription();
+            ShellMaterialPicker.SelectedIndex = (int)app.CurrentShellMaterial;
             DisablePanelBordersToggle.IsChecked = app.PanelBordersDisabled;
             HighContrastToggle.IsChecked = app.HighContrastEnabled;
             ReduceMotionToggle.IsChecked = app.ReduceMotionEnabled;

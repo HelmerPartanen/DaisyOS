@@ -64,7 +64,7 @@
     <Style Selector="TextBlock.StoreHeading"><Setter Property="FontSize" Value="{DynamicResource TypeSizeHeading}" /><Setter Property="FontWeight" Value="SemiBold" /></Style>
     <Style Selector="TextBlock.StoreLabel"><Setter Property="FontSize" Value="{DynamicResource TypeSizeCaption}" /><Setter Property="Foreground" Value="{DynamicResource ContentSecondaryBrush}" /></Style>
   </UserControl.Styles>
-  <Grid ColumnDefinitions="260,*" Background="{DynamicResource SurfaceBaseSolidBrush}">
+  <Grid ColumnDefinitions="260,*" Background="{DynamicResource WindowChromeBrush}">
     <Border x:Name="NavigationSidebar" Background="{DynamicResource SurfaceRaisedSubtleBrush}" BorderBrush="{DynamicResource StrokeSubtleBrush}" BorderThickness="0,0,1,0" Padding="{DynamicResource SpaceInset4}">
       <Grid RowDefinitions="Auto,*,Auto,Auto" RowSpacing="{DynamicResource Space4}">
         <controls:SearchBar x:Name="StoreSearch" Text="{Binding SearchQuery, Mode=TwoWay}" Height="{DynamicResource SearchHeightStandard}" PlaceholderText="{DynamicResource Loc_874477240D69}" />

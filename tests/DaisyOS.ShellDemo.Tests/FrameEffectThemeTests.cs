@@ -60,6 +60,12 @@ public sealed class FrameEffectThemeTests
             {
                 Assert.True(app.TryGetResource(token, theme, out var resource));
                 var color = Assert.IsType<Color>(resource);
+                Assert.Equal(light ? 38 : 26, color.A);
+                foreach (var brushKey in new[] { "StrokeDefaultBrush", "ShellFrameOuterEdgeBrush", "ShellSurfaceInnerBorderBrush" })
+                {
+                    Assert.True(app.TryGetResource(brushKey, theme, out var frameBrush));
+                    Assert.Equal(color, Assert.IsAssignableFrom<ISolidColorBrush>(frameBrush).Color);
+                }
                 Assert.Equal($"#{color.R:X2}{color.G:X2}{color.B:X2}", values[rgbKey]);
                 Assert.Equal(color.A.ToString(global::System.Globalization.CultureInfo.InvariantCulture), values[activeAlpha]);
                 Assert.Equal(values[rgbKey], values[inactiveRgb]);

@@ -21,6 +21,7 @@ internal sealed class SystemAppWindowChrome : IDisposable
     private readonly Border? _windowFrame;
     private readonly Control _titleBar;
     private readonly Grid _contentLayout;
+    private readonly Services.Theming.WindowMaterial _material;
     private readonly string _normalRowDefinitions;
     private readonly string _fullscreenRowDefinitions;
     private WindowState _stateBeforeFullscreen = WindowState.Normal;
@@ -43,8 +44,8 @@ internal sealed class SystemAppWindowChrome : IDisposable
         _fullscreenRowDefinitions = fullscreenRowDefinitions;
 
         // The native surface must preserve alpha outside the rounded template.
-        _window.TransparencyLevelHint = new[] { WindowTransparencyLevel.Transparent };
         _window.TransparencyBackgroundFallback = Brushes.Transparent;
+        _material = new Services.Theming.WindowMaterial(_window);
 
         // Clip the complete client surface at the window's rounded corners.
         // Clipping only the titlebar control leaves adjacent content and caption
@@ -76,6 +77,7 @@ internal sealed class SystemAppWindowChrome : IDisposable
 
     public void Dispose()
     {
+        _material.Dispose();
         _isDisposed = true;
         Instances.Remove(_window);
         _window.PropertyChanged -= OnWindowPropertyChanged;

@@ -75,12 +75,56 @@ internal abstract partial class WindowBaseImpl : IWindowBaseImpl
     public abstract Size MaxAutoSizeHint { get; }
     public virtual Size? FrameSize => null;
 
-    public WindowTransparencyLevel TransparencyLevel { get; } = WindowTransparencyLevel.Transparent;
+    public WindowTransparencyLevel TransparencyLevel { get; private set; } = WindowTransparencyLevel.Transparent;
     public AcrylicPlatformCompensationLevels AcrylicCompensationLevels { get; } = default;
-    public void SetTransparencyLevelHint(IReadOnlyList<WindowTransparencyLevel> transparencyLevels) { }
+    private bool _micaRequested;
+    private uint _micaKind = 1, _materialTheme;
+    public void SetTransparencyLevelHint(IReadOnlyList<WindowTransparencyLevel> transparencyLevels)
+    {
+        _micaRequested = false;
+        foreach (var level in transparencyLevels)
+        {
+            if (level == WindowTransparencyLevel.Mica) { _micaRequested = true; break; }
+            if (level == WindowTransparencyLevel.Transparent || level == WindowTransparencyLevel.None) break;
+        }
+        ApplyWindowMaterial();
+    }
+
+    internal void SetMicaKind(uint kind) { _micaKind = kind; ApplyWindowMaterial(); }
+    internal virtual WSurfaceProxy? MaterialSurfaceProxy => SurfaceProxy;
+    internal void ApplyWindowMaterial()
+    {
+        if (MaterialSurfaceProxy is not { } proxy) return;
+        proxy.SetWindowMaterial(_micaRequested ? _micaKind : 0, _materialTheme);
+        // Setters are staged with a buffer commit, including when no application
+        // pixels otherwise changed (for example switching Mica off on an idle window).
+        if (InputRoot is TopLevel topLevel)
+        {
+            topLevel.InvalidateVisual();
+            topLevel.Renderer.CompositionTarget.RequestRedraw();
+        }
+        Client.AnyThreadWakeupRenderLoop();
+    }
+
+    private void MaterialApplied(uint kind, uint state)
+    {
+        if (InputRoot is TopLevel topLevel)
+        {
+            topLevel.InvalidateVisual();
+            topLevel.Renderer.CompositionTarget.RequestRedraw();
+        }
+        Client.AnyThreadWakeupRenderLoop();
+        var actual = _micaRequested && kind != 0 && state != 0
+            ? WindowTransparencyLevel.Mica : WindowTransparencyLevel.Transparent;
+        if (TransparencyLevel == actual) return;
+        TransparencyLevel = actual;
+        TransparencyLevelChanged?.Invoke(actual);
+    }
 
     public async void SetFrameThemeVariant(PlatformThemeVariant? themeVariant)
     {
+        _materialTheme = themeVariant == PlatformThemeVariant.Light ? 1u : themeVariant == PlatformThemeVariant.Dark ? 2u : 0u;
+        ApplyWindowMaterial();
         if (themeVariant == null && AvaloniaLocator.Current.GetService<IPlatformSettings>() is DBusPlatformSettings platformSettings)
         {
             platformSettings.OnRequestDefaultThemeVariant();
@@ -259,6 +303,11 @@ internal abstract partial class WindowBaseImpl : IWindowBaseImpl
             if (IsDisposed)
                 return;
             Parent.UpdateScaling(scale);
+        }
+
+        public void OnMaterialApplied(uint kind, uint state)
+        {
+            if (!IsDisposed) Parent.MaterialApplied(kind, state);
         }
 
         public virtual void OnSurfaceOutputsChanged(IReadOnlyList<object> outputIds)

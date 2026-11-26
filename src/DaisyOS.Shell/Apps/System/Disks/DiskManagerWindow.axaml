@@ -16,7 +16,7 @@
       <Setter Property="Background" Value="Transparent"/>
     </Style>
   </Window.Styles>
-  <Grid ColumnDefinitions="260,*" Background="{DynamicResource SurfaceBaseSolidBrush}">
+  <Grid ColumnDefinitions="260,*" Background="{DynamicResource WindowChromeBrush}">
     <Border Background="{DynamicResource SurfaceRaisedSubtleBrush}" Padding="12,20,8,12">
       <Grid RowDefinitions="Auto,*,Auto">
         <TextBlock Grid.Row="0" Text="Devices" Margin="12,0,0,8" FontSize="{DynamicResource TypeSizeCaption}" Foreground="{DynamicResource ContentSecondaryBrush}"/>

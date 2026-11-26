@@ -8,6 +8,7 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        _ = new DaisyOS.Shell.Services.Theming.WindowMaterial(this);
         Closed += OnClosed;
     }
 

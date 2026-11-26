@@ -192,7 +192,7 @@
           </Grid>
         </Grid>
       </Border>
-      <Border Grid.Row="2" BorderBrush="{DynamicResource StrokeSubtleBrush}" BorderThickness="0,1,0,0" Background="{DynamicResource SurfaceBaseSolidBrush}" Padding="16,12" MinHeight="68">
+      <Border Grid.Row="2" BorderBrush="{DynamicResource StrokeSubtleBrush}" BorderThickness="0,1,0,0" Background="{DynamicResource WindowContentLayerBrush}" Padding="16,12" MinHeight="68">
         <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="*,Auto" RowSpacing="10">
           <StackPanel Grid.Row="1" Spacing="2" VerticalAlignment="Center" Margin="0,0,12,0">
             <TextBlock TextTrimming="CharacterEllipsis" x:Name="SelectionTitle" FontWeight="SemiBold" Text="{DynamicResource Loc_0C4BA345E8AF}" />

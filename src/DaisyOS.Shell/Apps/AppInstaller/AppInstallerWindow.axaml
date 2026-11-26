@@ -21,7 +21,7 @@
       <Setter Property="Height" Value="36" />
     </Style>
   </Window.Styles>
-  <Grid x:Name="MainPaneLayout" RowDefinitions="Auto,*" Background="{DynamicResource SurfaceBaseSolidBrush}">
+  <Grid x:Name="MainPaneLayout" RowDefinitions="Auto,*" Background="{DynamicResource WindowChromeBrush}">
     <controls:AppWindowTitleBar x:Name="AppTitleBar" />
     <Grid Grid.Row="1" RowDefinitions="Auto,*,Auto">
       <!-- Header: Install -->

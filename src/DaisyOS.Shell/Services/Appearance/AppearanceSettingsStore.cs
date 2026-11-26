@@ -26,6 +26,7 @@ public sealed class AppearanceSettingsStore
             var settings = JsonSerializer.Deserialize(File.ReadAllText(_path), DaisyOS.Shell.Services.Serialization.DaisyShellJsonContext.Default.AppearanceSettings)
                            ?? new AppearanceSettings();
 
+            if (!Enum.IsDefined(settings.ShellMaterial)) settings.ShellMaterial = ShellMaterial.FrostedGlass;
             settings.Taskbar = (settings.Taskbar ?? new()).Normalize();
 
             // Migrate independent bar preferences to a single consistent setting.

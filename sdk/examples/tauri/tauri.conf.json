@@ -1,0 +1,12 @@
+{
+  "productName": "Daisy Mica Demo",
+  "version": "0.1.0",
+  "identifier": "org.daisyos.mica-demo",
+  "build": { "frontendDist": "ui" },
+  "app": {
+    "enableGTKAppId": true,
+    "windows": [{ "title": "Daisy Mica Demo", "width": 800, "height": 600, "transparent": true }],
+    "security": { "csp": "default-src 'self'; style-src 'self' 'unsafe-inline'" }
+  },
+  "bundle": { "active": false }
+}

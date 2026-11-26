@@ -151,6 +151,10 @@
       <SolidColorBrush x:Key="SurfaceCanvasBrush" Color="{StaticResource SurfaceCanvasColor}" />
       <SolidColorBrush x:Key="SurfaceBaseBrush" Color="{StaticResource SurfaceBaseColor}" />
       <SolidColorBrush x:Key="SurfaceBaseSolidBrush" Color="{StaticResource SurfaceBaseColorSolid}" />
+      <!-- Window-local overrides expose compositor Mica without changing shell surfaces. -->
+      <SolidColorBrush x:Key="PanelMicaBrush" Color="{StaticResource SurfaceBaseColorSolid}" />
+      <SolidColorBrush x:Key="WindowChromeBrush" Color="{StaticResource SurfaceBaseColorSolid}" />
+      <SolidColorBrush x:Key="WindowContentLayerBrush" Color="{StaticResource SurfaceBaseColorSolid}" />
       <SolidColorBrush x:Key="LauncherBackdropBrush" Color="{StaticResource LauncherBackdropColor}" />
       <SolidColorBrush x:Key="LauncherSolidBackdropBrush" Color="#FF171717" />
       <SolidColorBrush x:Key="LauncherSearchSurfaceBrush" Color="#EBFFFFFF" />
@@ -296,7 +300,7 @@
       <Color x:Key="ContentTertiaryColor">#99F5F5F5</Color>
       <Color x:Key="ContentDisabledColor">#FF777777</Color>
       <Color x:Key="StrokeSubtleColor">#FF303030</Color>
-      <Color x:Key="StrokeDefaultColor">#26FFFFFF</Color>
+      <Color x:Key="StrokeDefaultColor">#1AFFFFFF</Color>
       <Color x:Key="StrokeStrongColor">#FF6A6A6A</Color>
       <!-- Large shell surfaces use two distinct perimeter roles. Ordinary borders and dividers keep Stroke*. -->
 
@@ -367,6 +371,10 @@
        <SolidColorBrush x:Key="SelectedBlueBrush" Color="{StaticResource SelectedBlue}" />
       <SolidColorBrush x:Key="SurfaceBaseBrush" Color="{StaticResource SurfaceBaseColor}" />
             <SolidColorBrush x:Key="SurfaceBaseSolidBrush" Color="{StaticResource SurfaceBaseColorSolid}" />
+      <!-- Window-local overrides expose compositor Mica without changing shell surfaces. -->
+      <SolidColorBrush x:Key="PanelMicaBrush" Color="{StaticResource SurfaceBaseColorSolid}" />
+      <SolidColorBrush x:Key="WindowChromeBrush" Color="{StaticResource SurfaceBaseColorSolid}" />
+      <SolidColorBrush x:Key="WindowContentLayerBrush" Color="{StaticResource SurfaceBaseColorSolid}" />
       <SolidColorBrush x:Key="LauncherBackdropBrush" Color="{StaticResource LauncherBackdropColor}" />
       <SolidColorBrush x:Key="LauncherSolidBackdropBrush" Color="#FF171717" />
       <SolidColorBrush x:Key="LauncherSearchSurfaceBrush" Color="#D41F2127" />
@@ -543,7 +551,7 @@
 
 <x:Double x:Key="RoundedLGValue">14</x:Double>
   <!-- Shared visual size for compact shell status and media transport glyphs. -->
-  <x:Double x:Key="ShellStatusIconSize">16</x:Double>
+  <x:Double x:Key="ShellStatusIconSize">18</x:Double>
   <!-- Shared by Settings client chrome and the native KWin decoration. -->
   <x:Double x:Key="WindowTitleBarHeight">32</x:Double>
   <x:Double x:Key="WindowCaptionButtonWidth">42</x:Double>

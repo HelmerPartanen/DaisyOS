@@ -8,7 +8,7 @@
  xmlns:systemBar="clr-namespace:DaisyOS.Shell.Views.Components.SystemBar"
  HorizontalAlignment="Right"
  VerticalAlignment="Bottom"
- Margin="0,3,3,3" Classes="DockComponent">
+ Margin="0,3,3,3" Classes="DockComponent" controls:RenderingQuality.Enabled="True">
 
 <UserControl.Resources> <!-- Flyout has no second opaque frame; each popover owns its material card. --> <ControlTheme x:Key="SystemBarFlyoutPresenter" TargetType="FlyoutPresenter"> <Setter Property="Background" Value="Transparent"/> <Setter Property="BorderThickness" Value="0"/> <Setter Property="Padding" Value="0"/> <Setter Property="CornerRadius" Value="{DynamicResource RoundedNone}"/> </ControlTheme>
 </UserControl.Resources>
@@ -96,9 +96,9 @@
           BorderThickness="0"
           CornerRadius="{DynamicResource RoundedXLInset}">
 
-    <!-- The single frame surrounds the 4px content inset and 40px controls. -->
+    <!-- The single frame surrounds the 5px content inset and 40px controls. -->
     <Border x:Name="SystemBarFill"
-            Padding="4"
+            Padding="5"
             CornerRadius="{DynamicResource RoundedXLDoubleInset}"
             ClipToBounds="True">
 

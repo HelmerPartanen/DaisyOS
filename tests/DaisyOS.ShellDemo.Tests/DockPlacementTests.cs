@@ -324,6 +324,13 @@ public sealed class DockPlacementTests
                 _ => new Rect(0, panel.Bounds.Height - height, panel.Bounds.Width, height)
             };
             Assert.Equal(expected, bar);
+            Assert.Equal(edge switch
+            {
+                DockEdge.Top => new Thickness(0, 0, 0, 1),
+                DockEdge.Left => new Thickness(0, 0, 1, 0),
+                DockEdge.Right => new Thickness(1, 0, 0, 0),
+                _ => new Thickness(0, 1, 0, 0)
+            }, panel.BottomBarBackground!.BorderThickness);
             Assert.Equal(new Avalonia.Wayland.WaylandBlurRect((int)bar.X, (int)bar.Y, (int)bar.Width, (int)bar.Height),
                 Assert.Single(blur.BuildRegions()));
             Assert.Equal(Colors.Transparent, Assert.IsAssignableFrom<ISolidColorBrush>(shell.Taskbar.FindControl<Border>("TaskbarFill")!.Background).Color);

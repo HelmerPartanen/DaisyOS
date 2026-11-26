@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<protocol name="daisy_material_v1">
+  <copyright>Copyright 2026 DaisyOS contributors. MIT licensed.</copyright>
+  <interface name="daisy_material_manager_v1" version="2">
+    <description summary="Wallpaper material capability">
+      Private, versioned DaisyOS extension. This is not background blur.
+      Requests must use the same connection as the target wl_surface.
+    </description>
+    <request name="destroy" type="destructor"/>
+    <request name="get_material">
+      <arg name="id" type="new_id" interface="daisy_material_surface_v1"/>
+      <arg name="surface" type="object" interface="wl_surface"/>
+    </request>
+    <enum name="error"><entry name="invalid_surface" value="0"/></enum>
+  </interface>
+  <interface name="daisy_material_surface_v1" version="2">
+    <description summary="Double buffered, opaque wallpaper backdrop">
+      One object per surface. All setters apply on the next wl_surface.commit.
+      The initial region is the entire surface. An explicit empty region draws nothing.
+      Regions use surface-local logical coordinates. Maximum 256 rectangles in version 1, 4096 in version 2.
+      Destroying the object removes its material immediately. Destroy this object
+      before its wl_surface. The compositor controls activation and fallback policy.
+    </description>
+    <request name="destroy" type="destructor"/>
+    <request name="set_kind"><arg name="kind" type="uint" enum="kind"/><arg name="theme" type="uint" enum="theme"/></request>
+    <request name="clear_region"><arg name="whole_surface" type="uint"/></request>
+    <request name="add_rect"><arg name="x" type="int"/><arg name="y" type="int"/><arg name="width" type="int"/><arg name="height" type="int"/></request>
+    <event name="applied"><arg name="kind" type="uint" enum="kind"/><arg name="state" type="uint" enum="state"/></event>
+    <enum name="kind"><entry name="none" value="0"/><entry name="mica" value="1"/><entry name="mica_alt" value="2"/></enum>
+    <enum name="theme"><entry name="system" value="0"/><entry name="light" value="1"/><entry name="dark" value="2"/></enum>
+    <enum name="state"><entry name="unavailable" value="0"/><entry name="material" value="1"/><entry name="fallback" value="2"/></enum>
+    <enum name="error"><entry name="invalid_value" value="0"/></enum>
+  </interface>
+</protocol>

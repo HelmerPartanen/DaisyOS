@@ -58,7 +58,7 @@
     </Style>
   </UserControl.Styles>
 
-  <Grid ColumnDefinitions="240,*" Background="{DynamicResource SurfaceBaseSolidBrush}">
+  <Grid ColumnDefinitions="240,*" Background="{DynamicResource WindowChromeBrush}">
     <!-- Full-height navigation uses the Settings inset surface. -->
     <Border x:Name="NavigationSidebar" Grid.Column="0" Background="{DynamicResource SurfaceRaisedSubtleBrush}" Padding="12,12,8,12">
       <Grid RowDefinitions="Auto,Auto,*">

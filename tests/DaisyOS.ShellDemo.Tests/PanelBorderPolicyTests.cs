@@ -19,6 +19,7 @@ public sealed class PanelBorderPolicyTests
         try
         {
             window.UpdateLayout();
+            var defaultInset = (Avalonia.Thickness)window.FindResource("ShellFrameSurfaceInset")!;
             PanelBorderPolicy.Apply(Avalonia.Application.Current!.Resources, true);
             await Task.Delay(250);
             Avalonia.Threading.Dispatcher.UIThread.RunJobs();
@@ -39,7 +40,7 @@ public sealed class PanelBorderPolicyTests
             PanelBorderPolicy.Apply(Avalonia.Application.Current.Resources, false);
             Avalonia.Threading.Dispatcher.UIThread.RunJobs();
             Assert.Equal(new Avalonia.Thickness(1), frame.BorderThickness);
-            Assert.Equal(new Avalonia.Thickness(1), surface.Margin);
+            Assert.Equal(defaultInset, surface.Margin);
         }
         finally
         {

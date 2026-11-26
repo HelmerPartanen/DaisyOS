@@ -82,6 +82,8 @@ public partial class App
             case "accent" when request.Length == 2 && Enum.TryParse<AccentColor>(request[1], out var accent) && Enum.IsDefined(accent): await SetAccentColorAsync(accent); break;
             case "panel-borders" when request.Length == 2: await SetDisablePanelBordersAsync(bool.Parse(request[1])); break;
             case "contrast" when request.Length == 2: await SetHighContrastAsync(bool.Parse(request[1])); break;
+            case "shell-material" when request.Length == 2: await SetShellMaterialAsync(Enum.Parse<Services.Appearance.ShellMaterial>(request[1], true)); break;
+            case "transparency" when request.Length == 2: await SetTransparencyEffectsAsync(bool.Parse(request[1])); break;
             case "lock-screen" when request.Length == 2:
                 await SetLockScreenAppearanceAsync(global::System.Text.Json.JsonSerializer.Deserialize(request[1],
                     Services.Serialization.DaisyShellJsonContext.Default.LockScreenAppearance) ?? new());

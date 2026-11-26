@@ -35,6 +35,65 @@ class WSurface : IPersistentWaylandObject, IWSurface, IWaylandFramebufferSurface
     private readonly List<IDisposable> _activeRenderTargets = new();
     private bool _registeredWithWorker;
     private ExtBackgroundEffectSurfaceV1? _backgroundEffect;
+    private IntPtr _material;
+    private uint _materialKind, _materialTheme;
+    private bool _materialDirty;
+    private int[]? _materialRegions;
+    private DaisyMaterialNative.Applied? _materialCallback;
+
+    public void SetWindowMaterial(uint kind, uint theme)
+    {
+        _materialKind = kind;
+        _materialTheme = theme;
+        _materialDirty = true;
+        // Wake the compositor without committing independently of its next buffer.
+        Worker.PostOob(() => { });
+    }
+
+    private void ApplyWindowMaterial()
+    {
+        if (!_materialDirty) return;
+        if (Globals?.MaterialManager is not { } manager || manager == IntPtr.Zero || WlSurface is null)
+        {
+            _materialDirty = false;
+            EventSink.OnMaterialApplied(0, 0);
+            return;
+        }
+        if (_material == IntPtr.Zero && _materialKind != 0)
+        {
+            _materialCallback ??= (_, kind, state) => EventSink.OnMaterialApplied(kind, state);
+            _material = DaisyMaterialNative.Create(manager, WlSurface.Handle, _materialCallback, IntPtr.Zero);
+        }
+        if (_material != IntPtr.Zero)
+        {
+            var regions = _materialRegions ?? Array.Empty<int>();
+            // Older providers support smaller masks. Keep a readable client
+            // fallback rather than publishing a partial or stale desktop mask.
+            var supported = this is not WLayerSurface || regions.Length / 4 <= DaisyMaterialNative.RegionLimit(_material);
+            DaisyMaterialNative.Set(_material, supported ? _materialKind : 0, _materialTheme);
+            DaisyMaterialNative.Region(_material, this is WLayerSurface ? 0 : 1,
+                supported ? regions : Array.Empty<int>(), supported ? (uint)(regions.Length / 4) : 0);
+        }
+        _materialDirty = false;
+    }
+
+    private void OnMaterialManagerChanged()
+    {
+        if (this is not (WXdgTopLevel or WLayerSurface)) return;
+        if (_material != IntPtr.Zero) DaisyMaterialNative.Destroy(_material);
+        _material = IntPtr.Zero;
+        _materialDirty = true;
+        EventSink.OnMaterialApplied(0, 0);
+        if (Globals is { MaterialManager: var manager } && manager != IntPtr.Zero && _materialKind != 0 && WlSurface is not null)
+        {
+            // An idle client still has its opaque fallback buffer. Negotiate
+            // the returning provider against that buffer before exposing the
+            // backdrop. This also flushes the raw native registry binding;
+            // no client geometry or new buffer is staged in this callback.
+            ApplyWindowMaterial();
+            WlSurface.Commit();
+        }
+    }
 
     public bool HasFractionalScaling => FractionalScale != null && Viewport != null;
     public WlDisplay? CurrentDisplay => Connection?.Display;
@@ -184,11 +243,13 @@ class WSurface : IPersistentWaylandObject, IWSurface, IWaylandFramebufferSurface
     {
         Connection = connection;
         Globals = globals;
+        Globals.MaterialManagerChanged += OnMaterialManagerChanged;
         WlSurface = Globals.WlCompositor.CreateSurface(new Listener(this));
         // Input dispatch is role-agnostic. Layer-shell surfaces must be
         // discoverable here just like xdg toplevels, otherwise KWin sends
         // pointer events but Avalonia has no sink to receive them.
         WlSurface.Tags[typeof(WSurface)] = this;
+        _materialDirty = true;
 
         if (globals.HasFractionalScaling)
         {
@@ -295,10 +356,24 @@ class WSurface : IPersistentWaylandObject, IWSurface, IWaylandFramebufferSurface
     /// </summary>
     public virtual void OnBeforeNewBufferAttached(IRenderTarget.RenderTargetSceneInfo sceneInfo)
     {
+        // A layer material uses the exact same committed geometry mask as its
+        // visual scene. Popups never negotiate a wallpaper backdrop.
+        if (this is WLayerSurface && _materialKind != 0)
+        {
+            var mask = sceneInfo.BlurRegions ?? _pendingBlurRegions ?? Array.Empty<int>();
+            if (!ReferenceEquals(mask, _materialRegions))
+            {
+                _materialRegions = mask;
+                _materialDirty = true;
+            }
+        }
+        if (this is WXdgTopLevel or WLayerSurface) ApplyWindowMaterial();
         // Background effects are double buffered surface state. Stage the mask
         // for this exact scene immediately before its buffer is committed.
         // Never commit a mask against the previous frame's pixels.
-        if ((sceneInfo.BlurRegions ?? _pendingBlurRegions) is { } regions)
+        if (this is (WXdgTopLevel or WLayerSurface) && _materialKind != 0)
+            ApplyBlurRegions(Array.Empty<int>());
+        else if ((sceneInfo.BlurRegions ?? _pendingBlurRegions) is { } regions)
             ApplyBlurRegions(regions);
         if (HasFractionalScaling)
         {
@@ -365,6 +440,11 @@ class WSurface : IPersistentWaylandObject, IWSurface, IWaylandFramebufferSurface
 
     public virtual void OnDisconnected()
     {
+        if (Globals is not null) Globals.MaterialManagerChanged -= OnMaterialManagerChanged;
+        if (_material != IntPtr.Zero) DaisyMaterialNative.Destroy(_material);
+        _material = IntPtr.Zero;
+        _materialDirty = true;
+        if (this is WXdgTopLevel or WLayerSurface) EventSink.OnMaterialApplied(0, 0);
         Outputs.Clear();
         LastPreferredBufferScale = null;
         PreferredFractionalScale = null;

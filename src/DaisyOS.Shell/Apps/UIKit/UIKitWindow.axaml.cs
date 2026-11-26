@@ -9,6 +9,7 @@ public partial class UIKitWindow : Window
     public UIKitWindow()
     {
         InitializeComponent();
+        _ = new Services.Theming.WindowMaterial(this);
         Opened += (_, _) => Dispatcher.UIThread.Post(() =>
         {
             CatalogRoot.Focus();

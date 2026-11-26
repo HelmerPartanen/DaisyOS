@@ -35,6 +35,7 @@ internal sealed class LayerShellWindowImpl : WindowImpl
 
     // Layer-shell has no xdg_surface, xdg_popup parent or title-bar chrome.
     internal override WXdgShellSurfaceProxy? SurfaceProxy => null;
+    internal override WSurfaceProxy? MaterialSurfaceProxy => _layerSurfaceProxy;
 
     public override IPopupImpl? CreatePopup() => null;
 
@@ -131,6 +132,7 @@ internal sealed class LayerShellWindowImpl : WindowImpl
             _surfaceProxy = handle.Proxy;
             parent._layerHandle = handle;
             parent._layerSurfaceProxy = _surfaceProxy;
+            parent.ApplyWindowMaterial();
             _surfaceProxy.SetCursor(parent.CurrentCursor?.Cursor);
             _surfaceProxy.SetBlurRegions(parent._blurRegions);
             if (parent._inputRectangles is { } rectangles) _surfaceProxy.SetInputRectangles(rectangles);

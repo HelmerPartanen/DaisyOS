@@ -9,7 +9,7 @@
     </Transitions>
   </UserControl.Transitions>
 
-  <controls:ShellFrameBorder Margin="24,24,24,28"
+  <controls:ShellFrameBorder x:Name="MaterialFrame" Margin="24,24,24,28"
                             HorizontalAlignment="Center" VerticalAlignment="Bottom"
                             Background="Transparent" BorderBrush="{DynamicResource ShellFrameOuterEdgeBrush}" BorderThickness="{DynamicResource ShellFrameBorderThickness}"
                             CornerRadius="{DynamicResource RoundedXL}" Padding="0"
@@ -18,7 +18,7 @@
                                BorderBrush="{DynamicResource ShellSurfaceInnerBorderBrush}"
                                BorderThickness="0" BackgroundSizing="InnerBorderEdge"
                                CornerRadius="{DynamicResource RoundedXLInset}">
-      <Border Background="{DynamicResource SurfaceBaseSolidBrush}"
+      <Border Background="{DynamicResource SurfaceBaseBrush}"
               CornerRadius="{DynamicResource RoundedXLDoubleInset}" Padding="16,10">
         <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
           <controls:DaisyIcon Icon="grid-four" Size="{DynamicResource IconSizeStandard}"

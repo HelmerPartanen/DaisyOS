@@ -65,6 +65,7 @@ public partial class App : Application
     public Action<IEnumerable<string>?>? ShareRequested { get; set; }
     private readonly AutomaticThemeScheduler _automaticThemeScheduler;
     private readonly WindowDecorationThemeService _windowDecorationThemeService = new();
+    private readonly MicaWallpaperPublisher _micaPublisher = new();
     private readonly LinuxSystemThemeService _systemThemeService = new(new SafeCommandRunner());
     private readonly LinuxPersonalizationService _personalizationService = new(new SafeCommandRunner());
     private CancellationTokenSource? _systemThemeSyncCancellation;
@@ -192,6 +193,8 @@ public partial class App : Application
     public ThemeMode CurrentThemeMode => _appearanceSettings.ThemeMode;
     public AccentColor CurrentAccentColor => _appearanceSettings.AccentColor;
     public bool HighContrastEnabled => _appearanceSettings.HighContrast;
+    public ShellMaterial CurrentShellMaterial => _appearanceSettings.ShellMaterial;
+    public bool TransparencyEffectsEnabled => _appearanceSettings.TransparencyEffects;
     public bool PanelBordersDisabled => _appearanceSettings.DisablePanelBorders;
     public bool ReduceMotionEnabled => _appearanceSettings.ReduceMotion;
     public int CurrentTaskbarSize => Math.Clamp(_appearanceSettings.TaskbarSize, 0, 2);
@@ -270,6 +273,7 @@ public partial class App : Application
         Notifications.NotificationActionTriggered += OnNotificationActionTriggered;
         if (_applicationStartup is null)
             AppearanceChanged += (_, _) => _ = ExportWindowDecorationThemeAsync();
+        AppearanceChanged += (_, _) => PublishMicaWallpaper();
         _nativeWindowTracker.StateChanged += (_, args) =>
             _shellView?.Taskbar.SetAppWindowState(args.AppId, args.State);
         Dispatcher.UIThread.UnhandledException += OnDispatcherUnhandledException;
@@ -360,6 +364,7 @@ public partial class App : Application
                 _lightweightWindows.Dispose();
                 foreach (var blur in _blurEffects) blur.Dispose();
                 _blurEffects.Clear();
+            AppearanceChanged -= RefreshShellMaterials;
             };
             StartNotificationDaemonService();
             if (OperatingSystem.IsLinux() && Environment.GetEnvironmentVariable("DAISYOS_SHELL_DEMO") != "1")
@@ -455,6 +460,7 @@ public partial class App : Application
         }
 
         var accessibilityChanged = themeChanged
+            || previous.TransparencyEffects != loaded.TransparencyEffects
             || previous.HighContrast != loaded.HighContrast
             || previous.ReduceMotion != loaded.ReduceMotion;
         var accentChanged = themeChanged
@@ -492,7 +498,7 @@ public partial class App : Application
 
         if (bordersChanged || accessibilityChanged || accentChanged || languageChanged || typographyChanged ||
             profilePictureChanged || taskbarPreferencesChanged || taskbarSizeChanged || wallpaperChanged || lockScreenChanged || barVisibilityChanged ||
-            previous.ThemeMode != loaded.ThemeMode)
+            previous.ThemeMode != loaded.ThemeMode || previous.ShellMaterial != loaded.ShellMaterial)
         {
             AppearanceChanged?.Invoke(this, EventArgs.Empty);
         }
@@ -642,6 +648,8 @@ public partial class App : Application
         _launcherHint = new Views.Components.Launcher.LauncherHint();
         _launcherHintSurface = backend.CreateWindow(
             LayerShellSurfaceOptions.LauncherHint(), _launcherHint);
+        _blurEffects.Add(new KWinBlur(_launcherHintSurface, _launcherHintSurface,
+            () => new[] { _launcherHint.FindControl<Border>("MaterialFrame")! }));
         var systemFlyoutSurface = backend.CreateWindow(
             LayerShellSurfaceOptions.SystemFlyoutOverlay() with
             {
@@ -713,6 +721,8 @@ public partial class App : Application
         var tooltipSurface = backend.CreateWindow(
             DockGeometry.AtEdge(LayerShellSurfaceOptions.BottomTooltipOverlay(), dockEdge, DockGeometry.IsVertical(dockEdge) ? 438u : 160u), shell.DetachBottomTooltipsForNativeOverlay());
         _nativeTooltipSurface = tooltipSurface;
+        _blurEffects.Add(new KWinBlur(tooltipSurface, tooltipSurface, () => tooltipSurface.GetVisualDescendants()
+            .OfType<Border>().Where(border => border.Name == "ShellTooltipMaterial")));
         _nativeShellSurfaces.Add(tooltipSurface);
         _nativeShellSurfaces.Add(toastSurface);
         _nativeShellSurfaces.Add(metricsSurface);
@@ -743,6 +753,7 @@ public partial class App : Application
                 .Cast<Control>()
                 .ToList();
         });
+        _blurEffects.Add(desktopBlur);
         shell.Desktop.ContextMenuVisualChanged += (_, _) => desktopBlur.RefreshImmediately();
         // MenuFlyouts on a layer-shell window live in the surface's sibling
         // PopupOverlayLayer, not below LauncherView. Observe and scan the
@@ -765,6 +776,7 @@ public partial class App : Application
             regions.Insert(0, launcherMaterial);
             return regions;
         });
+        _blurEffects.Add(launcherBlur);
         _launcherBlur = launcherBlur;
         shell.Launcher.SetBackgroundWorkSuspended(SessionState.GamingMode || HasFullscreenWindow());
         shell.Launcher.OpenStateChanged += (_, _) => launcherBlur.Invalidate();
@@ -868,6 +880,12 @@ public partial class App : Application
             StartCompositorBridge(shell);
             _ = RecordInitialShellFrameAsync(desktopSurface);
         };
+        foreach (var material in _blurEffects)
+        {
+            material.UseMica = () => CurrentShellMaterial == ShellMaterial.Mica;
+            material.UseSolidFallback = () => HighContrastEnabled || !TransparencyEffectsEnabled;
+        }
+        AppearanceChanged += RefreshShellMaterials;
         wallpaperSurface.Show();
         StartNativeDisplayTracking(wallpaperSurface);
         desktopSurface.Show();
@@ -981,6 +999,23 @@ public partial class App : Application
             .OfType<Control>()
             .Any(child => child.IsVisible && IsWithin(source, child));
 
+    internal void PublishResolvedMicaWallpaper(string wallpaperUri, string resolvedPath)
+    {
+        if (string.Equals(wallpaperUri, CurrentWallpaperUri, StringComparison.Ordinal)) PublishMicaWallpaper(resolvedPath);
+    }
+
+    private void PublishMicaWallpaper(string? resolvedSource = null)
+    {
+        // Standalone system apps must never overwrite the desktop owner's descriptor.
+        if (_applicationStartup is null && _wallpaperService is not null)
+        {
+            string Tint(ThemeVariant variant, string fallback) => TryGetResource("SurfaceBaseSolidBrush", variant, out var value) && value is Avalonia.Media.ISolidColorBrush brush
+                ? $"#{brush.Color.R:X2}{brush.Color.G:X2}{brush.Color.B:X2}" : fallback;
+            _ = _micaPublisher.PublishAsync(resolvedSource ?? CurrentWallpaperUri, ActualThemeVariant != ThemeVariant.Light,
+                HighContrastEnabled, _appearanceSettings.TransparencyEffects, Tint(ThemeVariant.Light, "#F2F2F2"), Tint(ThemeVariant.Dark, "#171717"));
+        }
+    }
+
     private void InitializeWallpaperState()
     {
         if (_wallpaperService is not null)
@@ -996,8 +1031,10 @@ public partial class App : Application
             {
                 WallpaperChanged?.Invoke(this, changedWallpaperUri);
                 _ = RefreshWallpaperLabelContrastAsync(changedWallpaperUri);
+                PublishMicaWallpaper();
             };
             _ = RefreshWallpaperLabelContrastAsync(wallpaperPath);
+            PublishMicaWallpaper();
         }
         catch (Exception ex)
         {
@@ -1189,6 +1226,28 @@ public partial class App : Application
         PanelBorderPolicy.Apply(Resources, disabled);
         AppearanceChanged?.Invoke(this, EventArgs.Empty);
         if (_useDesktopSettings) await ApplyDesktopSettingAsync("panel-borders", disabled.ToString());
+        else await PersistAppearanceAsync();
+    }
+
+    private void RefreshShellMaterials(object? sender, EventArgs args)
+    {
+        foreach (var material in _blurEffects) material.RefreshImmediately();
+    }
+
+    public async Task SetShellMaterialAsync(ShellMaterial material)
+    {
+        if (!Enum.IsDefined(material)) throw new ArgumentOutOfRangeException(nameof(material));
+        _appearanceSettings.ShellMaterial = material;
+        AppearanceChanged?.Invoke(this, EventArgs.Empty);
+        if (_useDesktopSettings) await ApplyDesktopSettingAsync("shell-material", material.ToString());
+        else await PersistAppearanceAsync();
+    }
+
+    public async Task SetTransparencyEffectsAsync(bool enabled)
+    {
+        _appearanceSettings.TransparencyEffects = enabled;
+        AppearanceChanged?.Invoke(this, EventArgs.Empty);
+        if (_useDesktopSettings) await ApplyDesktopSettingAsync("transparency", enabled.ToString());
         else await PersistAppearanceAsync();
     }
 

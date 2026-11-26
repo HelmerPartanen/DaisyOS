@@ -19,6 +19,7 @@ namespace Avalonia.Wayland.Server.Persistent;
     GeneratedClassName = "WSurfaceEventSinkProxy")]
 internal interface IWSurfaceEventSink
 {
+    void OnMaterialApplied(uint kind, uint state);
     void OnPointerEnter(ulong timestamp, uint serial, Point position);
     void OnPointerLeave(uint serial);
     void OnPointerMotion(ulong timestamp, Point position, RawInputModifiers modifiers);

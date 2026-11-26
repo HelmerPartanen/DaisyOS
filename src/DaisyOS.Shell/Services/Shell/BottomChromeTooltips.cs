@@ -32,11 +32,11 @@ public sealed class BottomChromeTooltips : Canvas
         _label.Bind(TextBlock.ForegroundProperty, this.GetResourceObservable("ContentPrimaryBrush"));
         _card = new Border
         {
-            Child = _label, Padding = new Thickness(12, 7), CornerRadius = new CornerRadius(10),
+            Name = "ShellTooltipMaterial", Child = _label, Padding = new Thickness(12, 7), CornerRadius = new CornerRadius(10),
             BorderThickness = new Thickness(1), IsVisible = false, IsHitTestVisible = false
         };
-        _card.Bind(Border.BackgroundProperty, this.GetResourceObservable("SurfaceBaseSolidBrush"));
-        _card.Bind(Border.BorderBrushProperty, this.GetResourceObservable("StrokeSubtleBrush"));
+        _card.Bind(Border.BackgroundProperty, this.GetResourceObservable("SurfaceBaseBrush"));
+        _card.Bind(Border.BorderBrushProperty, this.GetResourceObservable("ShellFrameOuterEdgeBrush"));
         Children.Add(_card);
         _delay.Tick += (_, _) => ShowPending();
         DetachedFromVisualTree += (_, _) => Dismiss();

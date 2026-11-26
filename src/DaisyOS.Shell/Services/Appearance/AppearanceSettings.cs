@@ -2,6 +2,8 @@ using DaisyOS.Core.Models;
 
 namespace DaisyOS.Shell.Services.Appearance;
 
+public enum ShellMaterial { FrostedGlass, Mica }
+
 /// <summary>Persisted preferences that affect the rendered shell appearance.</summary>
 public sealed class AppearanceSettings
 {
@@ -20,6 +22,9 @@ public sealed class AppearanceSettings
     public AccentColor AccentColor { get; set; } = AccentColor.Default;
 
     public bool HighContrast { get; set; }
+    public bool TransparencyEffects { get; set; } = true;
+
+    public ShellMaterial ShellMaterial { get; set; } = ShellMaterial.FrostedGlass;
 
     public bool DisablePanelBorders { get; set; }
 

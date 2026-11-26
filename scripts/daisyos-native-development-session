@@ -703,6 +703,10 @@ start_compositor_and_shell() {
     "$source_root/scripts/install-kwin-frame-effect.sh" >> "$session_log" 2>&1 \
       || log_message "DaisyOS KWin frame effect could not be installed for this user."
   fi
+  if ! "$source_root/scripts/install-kwin-mica-effect.sh" --check; then
+    "$source_root/scripts/install-kwin-mica-effect.sh" >> "$session_log" 2>&1 \
+      || log_message "DaisyOS Mica could not be installed; applications will use solid backgrounds."
+  fi
   if ! "$source_root/scripts/install-busy-cursor.sh" >> "$session_log" 2>&1; then
     log_message "Native busy cursor installation failed; retaining the existing launch feedback configuration."
   fi

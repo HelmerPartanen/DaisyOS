@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
+using Avalonia.Styling;
 using Xunit;
 
 namespace DaisyOS.ShellDemo.Tests;
@@ -16,6 +17,7 @@ public class ShellFrameRenderingTests
         foreach (var scale in new[] { 1d, 1.25, 1.5, 2 })
         foreach (var light in new[] { true, false })
         {
+            Assert.True(Application.Current!.TryGetResource("StrokeDefaultBrush", light ? ThemeVariant.Light : ThemeVariant.Dark, out var brush));
             var grid = new Grid { Width = 280, Height = 120, ColumnDefinitions = new ColumnDefinitions("*,*") };
             grid.Background = light ? Brushes.DarkGray : Brushes.Black;
             for (var column = 0; column < 2; column++)
@@ -24,7 +26,7 @@ public class ShellFrameRenderingTests
                 {
                     Margin = new Thickness(8), CornerRadius = new CornerRadius(12),
                     BorderThickness = new Thickness(1),
-                    BorderBrush = new SolidColorBrush(Color.Parse(light ? "#26000000" : "#26ffffff")),
+                    BorderBrush = Assert.IsAssignableFrom<IBrush>(brush),
                     Background = new SolidColorBrush(Color.Parse(light ? "#fff2f2f2" : "#ff121214"))
                 };
                 if (column == 1) frame = Supersample(frame);

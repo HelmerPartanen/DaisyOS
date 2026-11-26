@@ -38,7 +38,7 @@
     </Style>
   </UserControl.Styles>
 
-  <Border Background="{DynamicResource SurfaceBaseBrush}"
+  <Border Background="{DynamicResource WindowChromeBrush}"
           BorderThickness="0"
           PointerPressed="OnTitleBarPointerPressed">
     <Grid ColumnDefinitions="Auto,*,Auto">

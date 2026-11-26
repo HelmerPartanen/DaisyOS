@@ -1,0 +1,11 @@
+[package]
+name = "daisy-window-material"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "DaisyOS Mica requests on the toolkit-owned Wayland connection"
+
+[lib]
+path = "src/lib.rs"
+
+[workspace]

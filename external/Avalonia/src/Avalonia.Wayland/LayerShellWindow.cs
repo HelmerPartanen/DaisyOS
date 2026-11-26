@@ -160,6 +160,22 @@ public static class LayerShellWindow
         }
     }
 
+    /// <summary>Requests a wallpaper-anchored Mica base only within these layer
+    /// surface rectangles. Geometry commits atomically with the rendered scene.
+    /// An empty region keeps the rest of the panel transparent.</summary>
+    public static void SetMicaRegions(Window window, IReadOnlyList<WaylandBlurRect> regions, bool enabled)
+    {
+        if (window.PlatformImpl is not LayerShellWindowImpl) return;
+        var requested = System.Linq.Enumerable.Contains(window.TransparencyLevelHint, WindowTransparencyLevel.Mica);
+        if (requested != enabled)
+            window.TransparencyLevelHint = enabled
+                ? [WindowTransparencyLevel.Mica, WindowTransparencyLevel.Transparent]
+                : [WindowTransparencyLevel.Transparent];
+        // Reuse the composition transaction's region transport; the worker
+        // suppresses ordinary blur whenever this explicit material is enabled.
+        SetBlurRegions(window, regions);
+    }
+
     /// <summary>Attaches a renderer-owned native child to a mapped layer window.
     /// The factory runs on the Wayland worker; the returned resource is also
     /// disposed before the parent disconnects. Disposal must be idempotent.</summary>

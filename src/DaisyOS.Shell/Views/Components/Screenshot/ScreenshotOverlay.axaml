@@ -163,7 +163,7 @@
           <!-- Dimension Badge (placed below / above / inside from code) -->
           <Border x:Name="DimensionBadge"
                   Background="{DynamicResource SurfaceOverlayBrush}"
-                  BorderBrush="{DynamicResource StrokeSubtleBrush}"
+                  BorderBrush="{DynamicResource ShellFrameOuterEdgeBrush}"
                   BorderThickness="1"
                   CornerRadius="{DynamicResource RoundedMD}"
                   Height="24"
@@ -236,7 +236,7 @@
             HorizontalAlignment="Center"
             VerticalAlignment="Center"
             Background="{DynamicResource SurfaceOverlayBrush}"
-            BorderBrush="{DynamicResource StrokeSubtleBrush}"
+            BorderBrush="{DynamicResource ShellFrameOuterEdgeBrush}"
             BorderThickness="1"
             CornerRadius="{DynamicResource RoundedXLInset}"
             Padding="20,14"
@@ -320,7 +320,7 @@
         </Border>
       </controls:ShellFrameBorder>
       <Border Background="{DynamicResource SurfaceOverlayBrush}"
-              BorderBrush="{DynamicResource StrokeSubtleBrush}"
+              BorderBrush="{DynamicResource ShellFrameOuterEdgeBrush}"
               BorderThickness="1"
               CornerRadius="{DynamicResource RoundedMD}"
               Padding="12,5"

@@ -60,6 +60,25 @@ class WaylandGlobals
     /// </summary>
     public ZwlrLayerShellV1? LayerShell { get; }
     public ExtBackgroundEffectManagerV1? BackgroundEffectManager { get; }
+    public IntPtr MaterialManager { get; private set; }
+    private uint _materialManagerName;
+    private bool _materialInitialized;
+    internal event Action? MaterialManagerChanged;
+
+    private void BindMaterialManager(uint name)
+    {
+        if (MaterialManager != IntPtr.Zero) DaisyMaterialNative.Unbind(MaterialManager);
+        MaterialManager = IntPtr.Zero;
+        _materialManagerName = name;
+        try
+        {
+            try { MaterialManager = DaisyMaterialNative.BindVersioned(Registry.Handle, name, _knownGlobals["daisy_material_manager_v1"].version); }
+            catch (EntryPointNotFoundException) { MaterialManager = DaisyMaterialNative.Bind(Registry.Handle, name); }
+        }
+        catch (DllNotFoundException) { }
+        catch (EntryPointNotFoundException) { }
+        MaterialManagerChanged?.Invoke();
+    }
 
     public bool HasFractionalScaling => FractionalScaleManager != null && Viewporter != null;
 
@@ -68,6 +87,7 @@ class WaylandGlobals
         protected override void Global(WlRegistry eventSender, uint name, string @interface, uint version)
         {
             p._knownGlobals[@interface] = (name, version);
+            if (@interface == "daisy_material_manager_v1" && p._materialInitialized) p.BindMaterialManager(name);
             if (@interface == WlOutput.ProxyType.Interface.Name)
             {
                 p.Outputs.AddGlobal(p, name, version);
@@ -80,6 +100,13 @@ class WaylandGlobals
 
         protected override void GlobalRemove(WlRegistry eventSender, uint name)
         {
+            if (name == p._materialManagerName)
+            {
+                if (p.MaterialManager != IntPtr.Zero) DaisyMaterialNative.Unbind(p.MaterialManager);
+                p.MaterialManager = IntPtr.Zero;
+                p._knownGlobals.Remove("daisy_material_manager_v1");
+                p.MaterialManagerChanged?.Invoke();
+            }
             p.InputDispatcher.OnSeatRemoved(name);
             p.GlobalRemoved?.Invoke(name);
         }
@@ -173,6 +200,11 @@ class WaylandGlobals
             : Bind<ZxdgDecorationManagerV1>(1, 1, null);
         LayerShell = Bind<ZwlrLayerShellV1>(1, 5, null);
         BackgroundEffectManager = Bind<ExtBackgroundEffectManagerV1>(1, 1, null);
+        if (_knownGlobals.TryGetValue("daisy_material_manager_v1", out var material))
+        {
+            BindMaterialManager(material.name);
+        }
+        _materialInitialized = true;
         
         // Seats may have been announced before the data-device manager / text-input
         // manager were bound — InputDispatcher backfills now and constructs the
@@ -206,6 +238,8 @@ class WaylandGlobals
 
     public void Dispose()
     {
+        if (MaterialManager != IntPtr.Zero) DaisyMaterialNative.Unbind(MaterialManager);
+        MaterialManager = IntPtr.Zero;
         InputDispatcher.Dispose();
         Activation?.Destroy();
         CursorShapeManager?.Destroy();

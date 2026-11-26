@@ -73,7 +73,7 @@
     </Style>
   </UserControl.Styles>
 
-  <Grid Background="{DynamicResource SurfaceBaseBrush}" RowDefinitions="Auto,Auto,*">
+  <Grid Background="{DynamicResource WindowContentLayerBrush}" RowDefinitions="Auto,Auto,*">
     <Grid Grid.Row="0" Margin="12,10,12,0" ColumnDefinitions="Auto,Auto,*,Auto">
       <Button x:Name="ModeToggleButton" Grid.Column="0" Classes="HeaderIconButton IconButton" Click="OnToggleModeClicked" ToolTip.Tip="{Binding ModeToggleTip}" AutomationProperties.Name="{Binding ModeToggleTip}">
         <controls:DaisyIcon Icon="{Binding ModeToggleIcon}" Classes="IconSymbol" />

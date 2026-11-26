@@ -1,0 +1,7 @@
+{
+  "name": "@daisyos/window-material",
+  "version": "0.1.0",
+  "description": "Explicit DaisyOS Mica requests from Electron's main process",
+  "main": "index.cjs",
+  "license": "MIT"
+}
